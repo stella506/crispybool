@@ -91,43 +91,326 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 
-// Handle testimonial form submission
-const testimonialForm = document.getElementById('testimonialForm');
-if (testimonialForm) {
-  testimonialForm.addEventListener('submit', function(e) {
-    e.preventDefault();
+// ==================================================
+// DYNAMIC TESTIMONIALS ENGINE + SUBMISSION HANDLER
+// ==================================================
+document.addEventListener('DOMContentLoaded', function() {
+  const grid = document.getElementById('testimonialsGrid');
+  const filterBtns = document.querySelectorAll('[data-testimonial-filter]');
+  const prevBtn = document.getElementById('testimonialsPrev');
+  const nextBtn = document.getElementById('testimonialsNext');
+  const pageLabel = document.getElementById('testimonialsPageLabel');
 
-    const fullName = document.getElementById('fullName').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const testimony = document.getElementById('testimony').value.trim();
+  const STORAGE_KEY = 'crispybool_user_testimonials';
 
-    // Validate inputs
-    if (!fullName || !email || !testimony) {
-      alert('Please fill in all fields.');
-      return;
+  const baseTestimonials = [
+    {
+      name: 'Peter Thomas',
+      role: 'Managing Director',
+      location: 'London, UK',
+      category: 'institutional',
+      tier: 'Institutional',
+      rating: 5,
+      meta: 'Investor since 2022 · Nov 2026',
+      avatar: 'images/business%20man.webp',
+      quote: 'Crispybool completely transformed how our treasury manages digital asset yield. Their transparent reporting and scheduled settlement cycles provide reliable security.'
+    },
+    {
+      name: 'Sarah Johnson',
+      role: 'Wealth Advisor',
+      location: 'New York, USA',
+      category: 'advisory',
+      tier: 'Wealth & Advisory',
+      rating: 5,
+      meta: 'Investor since 2023 · Oct 2026',
+      avatar: 'images/testimonial%20photo%20-%20Copy.jpg',
+      quote: 'As an independent financial advisor, I audit liquidity and custody controls carefully before recommending a platform. Crispybool\'s risk management stands out.'
+    },
+    {
+      name: 'Michael Brown',
+      role: 'Tech Founder',
+      location: 'Toronto, Canada',
+      category: 'crypto',
+      tier: 'Crypto Assets',
+      rating: 4.5,
+      meta: 'Investor since 2024 · Nov 2026',
+      avatar: 'images/testimony-1.jpg',
+      quote: 'Starting with the Standard Plan, I scaled my BTC and USDT allocations smoothly. Withdrawals settle on time and live desk support responds within minutes.'
+    },
+    {
+      name: 'Emily Davis',
+      role: 'Portfolio Strategist',
+      location: 'Sydney, Australia',
+      category: 'crypto',
+      tier: 'Crypto Assets',
+      rating: 5,
+      meta: 'Investor since 2023 · Dec 2026',
+      avatar: 'images/testimony-3.jpg',
+      quote: 'The stability, multi-chain funding options, and clear dashboard tracking make Crispybool effortless for long-term portfolio compounding.'
+    },
+    {
+      name: 'Marcus Weber',
+      role: 'Private Equity Partner',
+      location: 'Zurich, Switzerland',
+      category: 'institutional',
+      tier: 'Institutional',
+      rating: 5,
+      meta: 'Investor since 2021 · Nov 2026',
+      avatar: 'images/testimony-2.jpg',
+      quote: 'Having multi-currency settlements across BTC, ETH, and USDC alongside structured 24-hour liquidity windows aligns well with our family office allocation.'
+    },
+    {
+      name: 'Amara Okafor',
+      role: 'Real Estate Developer',
+      location: 'Lagos & London',
+      category: 'advisory',
+      tier: 'Real Estate Fund',
+      rating: 5,
+      meta: 'Investor since 2023 · Dec 2026',
+      avatar: '',
+      quote: 'Diversifying project reserves between property-backed allocations and USDT liquidity pools gave our firm predictable quarterly returns without lock-in friction.'
+    },
+    {
+      name: 'Kenji Takahashi',
+      role: 'Quantitative Trader',
+      location: 'Tokyo, Japan',
+      category: 'crypto',
+      tier: 'Crypto Assets',
+      rating: 5,
+      meta: 'Investor since 2024 · Nov 2026',
+      avatar: '',
+      quote: 'Execution consistency and real-time market updates on the dashboard help me rebalance positions quickly. Verified payouts have never missed a window.'
+    },
+    {
+      name: 'Elena Rostova',
+      role: 'Treasury Director',
+      location: 'Frankfurt, Germany',
+      category: 'institutional',
+      tier: 'Institutional',
+      rating: 4.5,
+      meta: 'Investor since 2022 · Oct 2026',
+      avatar: '',
+      quote: 'Their UK registration, responsive compliance desk, and clear transaction audit trail made onboarding straightforward for our European corporate account.'
+    }
+  ];
+
+  function loadSavedReviews() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveUserReview(review) {
+    try {
+      const existing = loadSavedReviews();
+      existing.unshift(review);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(0, 6)));
+    } catch {
+      // Ignore storage quota errors cleanly
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderStars(rating) {
+    const full = Math.floor(rating);
+    const hasHalf = rating % 1 >= 0.5;
+    let html = '';
+    for (let i = 0; i < full; i++) html += '<i class="fas fa-star"></i>';
+    if (hasHalf) html += '<i class="fas fa-star-half-alt"></i>';
+    return html;
+  }
+
+  let allTestimonials = [...loadSavedReviews(), ...baseTestimonials];
+  let activeCategory = 'all';
+  let currentPage = 0;
+  let isPaused = false;
+
+  function getPageSize() {
+    if (window.innerWidth < 768) return 2;
+    if (window.innerWidth < 1100) return 2;
+    return 4;
+  }
+
+  function getFiltered() {
+    if (activeCategory === 'all') return allTestimonials;
+    return allTestimonials.filter(item => item.category === activeCategory);
+  }
+
+  function renderTestimonials() {
+    if (!grid) return;
+    const filtered = getFiltered();
+    const pageSize = getPageSize();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    if (currentPage >= totalPages) currentPage = 0;
+
+    const slice = filtered.slice(currentPage * pageSize, currentPage * pageSize + pageSize);
+
+    grid.innerHTML = slice.map(item => {
+      const safeName = escapeHtml(item.name);
+      const safeRole = escapeHtml(item.role || 'Verified Investor');
+      const safeLocation = escapeHtml(item.location || 'Global');
+      const safeTier = escapeHtml(item.tier || 'Crypto Assets');
+      const safeMeta = escapeHtml(item.meta || 'Verified Member');
+      const safeQuote = escapeHtml(item.quote);
+      const fallbackAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(item.name)}&background=0f172a&color=f8fafc&rounded=true&size=96`;
+      const imgSrc = item.avatar && item.avatar.trim() !== '' ? item.avatar : fallbackAvatar;
+
+      return `
+        <div class="testimonial-card">
+          <div class="testimonial-card-top">
+            <div class="stars" aria-label="${item.rating} out of 5 stars">
+              ${renderStars(item.rating)}
+            </div>
+            <span class="testimonial-tier-badge">${safeTier}</span>
+          </div>
+          <div class="quote-icon" aria-hidden="true"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-content">
+            <p>"${safeQuote}"</p>
+          </div>
+          <div class="testimonial-author">
+            <div class="testimonial-photo">
+              <img src="${imgSrc}" alt="${safeName}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackAvatar}';">
+            </div>
+            <div class="author-info">
+              <h4>${safeName} <i class="fas fa-check-circle verified-badge" title="Verified Investor"></i></h4>
+              <span>${safeRole} &bull; <i class="fas fa-map-marker-alt"></i> ${safeLocation}</span>
+              <div class="meta-date">${safeMeta}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    if (pageLabel) {
+      pageLabel.textContent = `${currentPage + 1} / ${totalPages}`;
+    }
+    if (prevBtn) prevBtn.disabled = totalPages <= 1;
+    if (nextBtn) nextBtn.disabled = totalPages <= 1;
+  }
+
+  if (grid) {
+    renderTestimonials();
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.testimonialFilter || 'all';
+        currentPage = 0;
+        filterBtns.forEach(b => {
+          const isCurrent = b === btn;
+          b.classList.toggle('is-active', isCurrent);
+          b.setAttribute('aria-pressed', String(isCurrent));
+        });
+        renderTestimonials();
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(getFiltered().length / getPageSize()));
+        currentPage = (currentPage - 1 + totalPages) % totalPages;
+        renderTestimonials();
+      });
     }
 
-    // Basic email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      alert('Please enter a valid email address.');
-      return;
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(getFiltered().length / getPageSize()));
+        currentPage = (currentPage + 1) % totalPages;
+        renderTestimonials();
+      });
     }
 
-    // Show success message
-    const submitBtn = testimonialForm.querySelector('.submit-btn');
-    const originalText = submitBtn.textContent;
-    submitBtn.textContent = '✓ Testimony Sent!';
-    submitBtn.style.background = '#4CAF50';
+    grid.addEventListener('mouseenter', () => { isPaused = true; });
+    grid.addEventListener('mouseleave', () => { isPaused = false; });
 
-    // Reset form
-    setTimeout(() => {
-      testimonialForm.reset();
-      submitBtn.textContent = originalText;
-      submitBtn.style.background = '#000';
-    }, 2000);
-  });
-}
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(renderTestimonials, 200);
+    });
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      setInterval(() => {
+        if (document.hidden || isPaused) return;
+        const totalPages = Math.ceil(getFiltered().length / getPageSize());
+        if (totalPages > 1) {
+          currentPage = (currentPage + 1) % totalPages;
+          renderTestimonials();
+        }
+      }, 7500);
+    }
+  }
+
+  // Handle testimonial form submission
+  const testimonialForm = document.getElementById('testimonialForm');
+  if (testimonialForm) {
+    testimonialForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const testimony = document.getElementById('testimony').value.trim();
+
+      if (!fullName || !email || !testimony) {
+        alert('Please fill in all fields.');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        alert('Please enter a valid email address.');
+        return;
+      }
+
+      const newReview = {
+        name: fullName,
+        role: 'Verified Client',
+        location: 'Global',
+        category: 'crypto',
+        tier: 'New Review',
+        rating: 5,
+        meta: 'Submitted Just Now',
+        avatar: '',
+        quote: testimony
+      };
+
+      allTestimonials.unshift(newReview);
+      saveUserReview(newReview);
+      activeCategory = 'all';
+      currentPage = 0;
+      filterBtns.forEach(b => {
+        const isAll = b.dataset.testimonialFilter === 'all';
+        b.classList.toggle('is-active', isAll);
+        b.setAttribute('aria-pressed', String(isAll));
+      });
+      renderTestimonials();
+
+      const submitBtn = testimonialForm.querySelector('.submit-btn');
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = '✓ Testimony Sent!';
+      submitBtn.style.background = '#4CAF50';
+
+      setTimeout(() => {
+        testimonialForm.reset();
+        submitBtn.textContent = originalText;
+        submitBtn.style.background = '#000';
+      }, 2000);
+    });
+  }
+});
 
 // Handle referral tracking from URL
 document.addEventListener('DOMContentLoaded', function() {
@@ -141,131 +424,257 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ==================================================
-// REAL-TIME DEPOSIT/WITHDRAWAL ACTIVITY SIMULATION
+// INSTITUTIONAL SETTLEMENT & INVESTOR ACTIVITY STREAM
 // ==================================================
 document.addEventListener('DOMContentLoaded', function() {
   const feedContainer = document.getElementById('activity-feed');
   if (!feedContainer) return;
 
-  const namesPool = [
-    // Realistic English/Western Names (Full)
-    "John Smith", "David Wilson", "Michael Carter", "Sarah Brown", "Emma Thompson", "Daniel Scott", "Olivia Brown", "James Harris", "William Davis", "Emily Johnson", "Christopher White", "Megan Taylor", "Matthew Anderson", "Amanda Martinez", "Joshua Thomas", "Ashley Jackson", "Andrew White", "Brian Harris", "Kevin Martin", "Steven Thompson", "Timothy Garcia", "Jason Martinez", "Ryan Robinson", "Jacob Clark", "Gary Rodriguez", "Nicholas Lewis", "Eric Lee", "Stephen Walker", "Jonathan Hall", "Larry Allen", "Justin Young", "Scott Hernandez", "Brandon King", "Benjamin Wright", "Samuel Lopez", "Gregory Hill", "Frank Scott", "Alexander Green", "Patrick Adams", "Raymond Baker", "Jack Gonzalez", "Dennis Nelson", "Jerry Carter", "Tyler Mitchell", "Aaron Perez",
-    
-    // Realistic English/Western Names (Initials)
-    "John D.", "Michael C.", "Sarah M.", "David W.", "Emma T.", "James R.", "Daniel S.", "Sophia L.", "William H.", "Olivia B.", "Chris W.", "Megan T.", "Matt A.", "Amanda M.", "Josh T.", "Ashley J.", "Andrew W.", "Brian H.", "Kevin M.", "Steve T.", "Tim G.", "Jason M.", "Ryan R.", "Jacob C.", "Gary R.", "Nick L.", "Eric L.", "Stephen W.", "Jon H.", "Larry A.", "Justin Y.", "Scott H.", "Brandon K.", "Ben W.", "Sam L.", "Greg H.", "Frank S.", "Alex G.", "Pat A.", "Ray B.", "Jack G.", "Dennis N.", "Jerry C.", "Tyler M.", "Aaron P.",
+  const volumeEl = document.getElementById('activity-total-volume');
+  const filterButtons = document.querySelectorAll('[data-activity-filter]');
 
-    // Realistic English/Western Names (Short)
-    "Dave W.", "Mike C.", "Sarah B.", "Em T.", "Dan S.", "Liv B.", "Jim H.", "Will D.", "Emily J.", "Chris W.", "Meg T.", "Matt A.", "Amy M.", "Josh T.", "Ash J.", "Andy W.", "Bri H.", "Kev M.", "Steve T.", "Tim G.", "Jay M.", "Ry R.", "Jake C.", "Gary R.", "Nick L.", "Ric L.", "Steph W.", "Jon H.", "Lar A.", "Just Y.", "Scot H.", "Bran K.", "Ben W.", "Sam L.", "Greg H.", "Frank S.", "Alex G.", "Pat A.", "Ray B.", "Jack G.", "Den N.",
+  const VISIBLE_ROWS = 8;
+  const MAX_HISTORY = 32;
+  let activeFilter = 'all';
+  let rollingVolume = 18426950.0;
+  let activities = [];
 
-    // International Names (Full)
-    "Chen Wei", "Hiro Tanaka", "Fatima Noor", "Carlos Mendes", "Luka Petrovic", "Ahmed Khalid", "Priya Sharma", "Ibrahim Musa", "Elena Petrova", "Kwame Mensah", "Sofia Alvarez", "Adeyemi Adeleke", "Yuki Sato", "Muhammad Ali", "Wei Chen", "Aisha Rahman", "Diego Rossi", "Katarina Novak", "Lars Müller", "Jin Soo", "Mei Ling", "Omar Farooq", "Anastasia Ivanova", "Giovanni Bianchi", "Nia Okafor", "Tariq Al-Fayed", "Min-Ji Kim", "Javier Morales", "Svetlana Popova", "Kofi Annan",
-    
-    // International Names (Initials)
-    "Adeyemi A.", "Chen W.", "Hiro T.", "Fatima N.", "Carlos M.", "Luka P.", "Ahmed K.", "Priya S.", "Ibrahim M.", "Elena P.", "Kwame M.", "Sofia A.", "Yuki S.", "Muhammad A.", "Wei C.", "Aisha R.", "Diego R.", "Katarina N.", "Lars M.", "Jin S.", "Mei L.", "Omar F.", "Anastasia I.", "Giovanni B.", "Nia O.", "Tariq A.", "Min-Ji K.", "Javier M.", "Svetlana P.", "Kofi A.",
-
-    // Limited Usernames/Aliases
-    "CryptoAce", "PrimeVest", "AlphaTrade", "WealthPoint", "NexusCapital", "ApexInvest", "GlobalTrade", "SecureFund", "TitanWealth", "ZenithAssets", "YieldMaster", "CapGrow", "EquiPro", "VisionTrade", "VertexCapital"
+  const accountPool = [
+    'Inst. Desk #4092 · UK', 'Prime Vault #8814 · US', 'Custody #2731 · SG',
+    'Treasury #5519 · CH', 'Capital Desk #1904 · AE', 'Hedge Node #7340 · DE',
+    'J***n M. · UK', 'D***d W. · US', 'S***h K. · DE', 'C***n W. · SG',
+    'A***a R. · AE', 'L***s M. · CH', 'E***a P. · CA', 'K***e M. · GH',
+    'Y***i S. · JP', 'T***q A. · QA', 'O***r F. · GB', 'M***a N. · NL',
+    'H***o T. · JP', 'F***a N. · AE', 'C***s M. · BR', 'R***n R. · AU',
+    'P***a S. · IN', 'I***m M. · NG', 'E***n T. · UK', 'G***i B. · IT',
+    'Syndicate #6410 · HK', 'Liquidity #3185 · LU'
   ];
-  let nameIndex = 0;
-  const MAX_ITEMS = 160;
 
-  // Shuffle names randomly on load to ensure organic global diversity
-  for (let i = namesPool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [namesPool[i], namesPool[j]] = [namesPool[j], namesPool[i]];
+  const assets = [
+    { symbol: 'USDT', network: 'TRC-20', rate: 1, prefix: 'T', style: 'base58', decimals: 2 },
+    { symbol: 'USDT', network: 'ERC-20', rate: 1, prefix: '0x', style: 'hex', decimals: 2 },
+    { symbol: 'USDC', network: 'Solana', rate: 1, prefix: '', style: 'base58', decimals: 2 },
+    { symbol: 'BTC', network: 'Bitcoin', rate: 96400, prefix: 'bc1q', style: 'bech32', decimals: 4 },
+    { symbol: 'ETH', network: 'ERC-20', rate: 3420, prefix: '0x', style: 'hex', decimals: 4 },
+    { symbol: 'SOL', network: 'Solana', rate: 192, prefix: '', style: 'base58', decimals: 2 },
+    { symbol: 'BNB', network: 'BEP-20', rate: 645, prefix: '0x', style: 'hex', decimals: 3 }
+  ];
+
+  function randomFrom(list) {
+    return list[Math.floor(Math.random() * list.length)];
   }
 
-  function getRandomItem(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+  function randomChars(length, charset) {
+    let out = '';
+    for (let i = 0; i < length; i++) {
+      out += charset[Math.floor(Math.random() * charset.length)];
+    }
+    return out;
   }
 
-  function generateName() {
-    const name = namesPool[nameIndex];
-    nameIndex = (nameIndex + 1) % namesPool.length;
-    return name;
+  function generateTxHash(asset) {
+    const hex = '0123456789abcdef';
+    const base58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    const bech32 = '023456789acdefghjklmnpqrstuvwxyz';
+
+    if (asset.style === 'hex') {
+      return `0x${randomChars(4, hex)}...${randomChars(4, hex)}`;
+    }
+    if (asset.style === 'bech32') {
+      return `bc1q${randomChars(3, bech32)}...${randomChars(4, bech32)}`;
+    }
+    return `${asset.prefix}${randomChars(4, base58)}...${randomChars(4, base58)}`;
   }
 
-  function generateRandomActivity() {
-    const type = Math.random() > 0.4 ? 'Deposit' : 'Withdrawal'; // 60% chance of deposit
-    const name = generateName();
-    let amount;
-    if (type === 'Deposit') {
-      const rand = Math.random();
-      if (rand < 0.3) {
-        // Low: $100 - $4,999
-        amount = Math.floor(Math.random() * (4999 - 100 + 1)) + 100;
-      } else if (rand < 0.8) {
-        // Mid: $5,000 - $30,000
-        amount = Math.floor(Math.random() * (30000 - 5000 + 1)) + 5000;
+  function generateRealisticAmount(type) {
+    const centsPool = [0, 0, 0, 0.25, 0.5, 0.75, 0.4, 0.8];
+    const cents = randomFrom(centsPool);
+    const tierRoll = Math.random();
+    let whole;
+
+    if (type === 'deposit') {
+      if (tierRoll < 0.35) {
+        whole = Math.floor(Math.random() * (4800 - 450 + 1)) + 450;
+      } else if (tierRoll < 0.82) {
+        whole = Math.floor(Math.random() * (34000 - 5000 + 1)) + 5000;
       } else {
-        // High: $40,000 - $100,000
-        amount = Math.floor(Math.random() * (100000 - 40000 + 1)) + 40000;
+        whole = Math.floor(Math.random() * (98500 - 38000 + 1)) + 38000;
       }
     } else {
-      const rand = Math.random();
-      if (rand < 0.4) {
-        // Low: $10 - $4,999
-        amount = Math.floor(Math.random() * (4999 - 10 + 1)) + 10;
+      if (tierRoll < 0.55) {
+        whole = Math.floor(Math.random() * (4600 - 320 + 1)) + 320;
       } else {
-        // High: $5,000 - $20,000
-        amount = Math.floor(Math.random() * (20000 - 5000 + 1)) + 5000;
+        whole = Math.floor(Math.random() * (28500 - 5200 + 1)) + 5200;
       }
     }
 
-    return { type, name, amount };
+    // Round larger institutional tickets cleanly to nearest $10 for realism
+    if (whole >= 10000) {
+      whole = Math.round(whole / 10) * 10;
+      return whole;
+    }
+    return Number((whole + cents).toFixed(2));
   }
 
-  function createActivityElement(activity) {
-    const item = document.createElement('div');
-    item.className = 'activity-item';
+  function formatRelativeTime(timestampMs) {
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
+    if (elapsedSec < 5) return 'Just now';
+    if (elapsedSec < 60) return `${elapsedSec}s ago`;
+    const mins = Math.floor(elapsedSec / 60);
+    return `${mins}m ago`;
+  }
 
-    const typeClass = activity.type.toLowerCase();
-    const icon = typeClass === 'deposit' ? 'fas fa-arrow-down' : 'fas fa-arrow-up';
-    const amountSign = typeClass === 'deposit' ? '+' : '-';
+  function createActivityRecord(offsetSeconds = 0, initialStatus = 'confirming') {
+    const type = Math.random() > 0.38 ? 'deposit' : 'withdrawal';
+    const asset = randomFrom(assets);
+    const usdAmount = generateRealisticAmount(type);
+    const tokenQty = (usdAmount / asset.rate).toFixed(asset.decimals);
 
-    item.innerHTML = `
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      type,
+      account: randomFrom(accountPool),
+      asset,
+      txHash: generateTxHash(asset),
+      usdAmount,
+      tokenQty,
+      status: initialStatus,
+      createdAt: Date.now() - offsetSeconds * 1000
+    };
+  }
+
+  function buildRowElement(record, animate = true) {
+    const row = document.createElement('div');
+    row.className = 'activity-item';
+    row.dataset.id = record.id;
+
+    if (!animate) {
+      row.style.animation = 'none';
+      row.style.opacity = '1';
+      row.style.transform = 'translateY(0)';
+    }
+
+    const isDeposit = record.type === 'deposit';
+    const iconClass = isDeposit ? 'fas fa-arrow-down' : 'fas fa-arrow-up';
+    const sign = isDeposit ? '+' : '-';
+    const formattedUsd = record.usdAmount.toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+    const statusClass = record.status === 'confirmed' ? 'is-confirmed' : 'is-confirming';
+    const statusLabel = record.status === 'confirmed' ? 'Confirmed' : 'Confirming';
+
+    row.innerHTML = `
       <div class="activity-info">
-        <div class="activity-icon ${typeClass}"><i class="${icon}"></i></div>
-        <p class="activity-name">${activity.name}</p>
+        <div class="activity-icon ${record.type}" aria-hidden="true">
+          <i class="${iconClass}"></i>
+        </div>
+        <div class="activity-account">
+          <span class="activity-name">${record.account}</span>
+          <span class="activity-time" data-ts="${record.createdAt}">${formatRelativeTime(record.createdAt)}</span>
+        </div>
       </div>
-      <div class="activity-amount ${typeClass}">
-        ${amountSign}$${activity.amount.toLocaleString()}
+      <div class="activity-asset">
+        <span class="activity-asset-badge">${record.asset.symbol}</span>
+        <span class="activity-network">${record.asset.network}</span>
+      </div>
+      <div class="activity-tx">${record.txHash}</div>
+      <div class="activity-status-cell">
+        <span class="activity-status-badge ${statusClass}">
+          <span class="activity-status-dot" aria-hidden="true"></span>
+          <span class="activity-status-text">${statusLabel}</span>
+        </span>
+      </div>
+      <div class="activity-amount-wrap">
+        <span class="activity-amount ${record.type}">${sign}$${formattedUsd}</span>
+        <span class="activity-token-qty">${Number(record.tokenQty).toLocaleString('en-US', { minimumFractionDigits: record.asset.decimals, maximumFractionDigits: record.asset.decimals })} ${record.asset.symbol}</span>
       </div>
     `;
-    return item;
+
+    return row;
   }
 
-  function addActivity() {
-    const activityData = generateRandomActivity();
-    const newElement = createActivityElement(activityData);
+  function renderFilteredFeed(animateTop = false) {
+    const filtered = activeFilter === 'all'
+      ? activities
+      : activities.filter(item => item.type === activeFilter);
 
-    feedContainer.prepend(newElement);
+    const visible = filtered.slice(0, VISIBLE_ROWS);
+    feedContainer.innerHTML = '';
 
-    if (feedContainer.children.length > MAX_ITEMS) {
-      feedContainer.lastElementChild.remove();
+    visible.forEach((record, index) => {
+      const shouldAnimate = animateTop && index === 0;
+      feedContainer.appendChild(buildRowElement(record, shouldAnimate));
+    });
+  }
+
+  function updateVolumeMetric(amount) {
+    rollingVolume += amount;
+    if (volumeEl) {
+      volumeEl.textContent = `$${rollingVolume.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+  }
+
+  function pushLiveActivity() {
+    if (!document.hidden) {
+      const record = createActivityRecord(0, 'confirming');
+      activities.unshift(record);
+      if (activities.length > MAX_HISTORY) {
+        activities.pop();
+      }
+
+      updateVolumeMetric(record.usdAmount);
+      renderFilteredFeed(activeFilter === 'all' || activeFilter === record.type);
+
+      // Transition from Confirming -> Confirmed on-chain after ~1.6s
+      setTimeout(() => {
+        record.status = 'confirmed';
+        const row = feedContainer.querySelector(`[data-id="${record.id}"]`);
+        if (row) {
+          const badge = row.querySelector('.activity-status-badge');
+          const textEl = row.querySelector('.activity-status-text');
+          if (badge && textEl) {
+            badge.classList.remove('is-confirming');
+            badge.classList.add('is-confirmed');
+            textEl.textContent = 'Confirmed';
+          }
+        }
+      }, 1600);
     }
 
-    const randomInterval = Math.random() * (4500 - 2500) + 2500; // 2.5 to 4.5 seconds
-    setTimeout(addActivity, randomInterval);
+    const nextInterval = Math.random() * (4200 - 2200) + 2200;
+    setTimeout(pushLiveActivity, nextInterval);
   }
 
-  // Pre-fill function to instantly establish the massive multi-column architecture
-  function initFeed() {
-    const INITIAL_COUNT = 32; // Fills approximately 7-8 rows of grid space
-    for (let i = 0; i < INITIAL_COUNT; i++) {
-      const activityData = generateRandomActivity();
-      const newElement = createActivityElement(activityData);
-      
-      // Bypass entrance animations for initial structural load
-      newElement.style.animation = 'none';
-      newElement.style.opacity = '1';
-      newElement.style.transform = 'translateX(0)';
-      
-      feedContainer.appendChild(newElement);
-    }
-    setTimeout(addActivity, 2500); // Resume top-update animation loop
-  }
+  // Bind filter buttons
+  filterButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeFilter = btn.dataset.activityFilter || 'all';
+      filterButtons.forEach(b => {
+        const isCurrent = b === btn;
+        b.classList.toggle('is-active', isCurrent);
+        b.setAttribute('aria-pressed', String(isCurrent));
+      });
+      renderFilteredFeed(false);
+    });
+  });
 
-  // Kick off the simulation immediately
-  setTimeout(initFeed, 200);
+  // Update relative timestamps naturally every 5 seconds
+  setInterval(() => {
+    if (document.hidden) return;
+    feedContainer.querySelectorAll('.activity-time[data-ts]').forEach(el => {
+      const ts = Number(el.dataset.ts);
+      if (ts) el.textContent = formatRelativeTime(ts);
+    });
+  }, 5000);
+
+  // Seed initial institutional history with staggered realistic timestamps
+  for (let i = 0; i < 16; i++) {
+    activities.push(createActivityRecord((i + 1) * 14, 'confirmed'));
+  }
+  renderFilteredFeed(false);
+  setTimeout(pushLiveActivity, 2200);
 });

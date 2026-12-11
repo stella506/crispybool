@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
- <meta name="viewport" content="width=1280">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crispybool Investment</title>
   <link rel="stylesheet" href="css/navbar.css">
   <link rel="stylesheet" href="css/index.css">
@@ -165,7 +165,7 @@
             <li>Minimum Investment: $100</li>
             <li>Maximum Investment: $999</li>
             <li>Expected Return: 6.5%</li>
-            <li>Contract: 24hrs</li>
+            <!-- <li>Contract: 24hrs</li> -->
             <li>Withdrawal: Open</li>
             <li>Withdraw With Principal: Yes</li>
             <li>Referral Bonus: 2%</li>
@@ -180,7 +180,7 @@
             <li>Minimum Investment: $1000</li>
             <li>Maximum Investment: $9,999</li>
             <li>Expected Return: 14.5%</li>
-            <li>Contract:24hrs</li>
+            <!-- <li>Contract:24hrs</li> -->
             <li>Withdrawal: Open</li>
             <li>Withdraw With Principal: Yes</li>
             <li>Referral Bonus: 2%</li>
@@ -195,7 +195,7 @@
             <li>Minimum Investment: $10,000</li>
             <li>Maximum Investment: $49,999</li>
             <li>Expected Return: 21.5%</li>
-            <li>Contract: 24hrs</li>
+            <!-- <li>Contract: 24hrs</li> -->
             <li>Withdrawal: Open</li>
             <li>Withdraw With Principal: Yes</li>
             <li>Referral Bonus: 2%</li>
@@ -210,7 +210,7 @@
             <li>Minimum Investment: $50,000</li>
             <li>Maximum Investment:Unlimited</li>
             <li>Expected Return:28.5%</li>
-            <li>Contract: 24hrs</li>
+            <!-- <li>Contract: 24hrs</li> -->
             <li>Withdrawal: Open</li>
             <li>Withdraw With Principal: Yes</li>
             <li>Referral Bonus: 2%</li>
@@ -221,17 +221,55 @@
     </section>
 
     <!-- ================= LIVE ACTIVITY SECTION ================= -->
-    <section class="live-activity-section">
-      <div class="activity-header">
-        <h2>Live Investor Activity</h2>
-        <p>See real-time deposits and withdrawals from our global community.</p>
-      </div>
-      <div class="activity-feed-container">
-        <div class="activity-feed-header">
-          <span>Investor</span>
-          <span>Amount</span>
+    <section class="live-activity-section" aria-labelledby="live-activity-heading">
+      <div class="activity-shell">
+        <div class="activity-header">
+          <div class="activity-live-pill">
+            <span class="activity-live-dot" aria-hidden="true"></span>
+            <span>LIVE SETTLEMENT LEDGER</span>
+          </div>
+          <h2 id="live-activity-heading">Live Investor &amp; Liquidity Activity</h2>
+          <p>Real-time verified capital inflows and multi-chain settlements across our global institutional desks.</p>
         </div>
-        <div id="activity-feed"></div>
+
+        <div class="activity-metrics" aria-label="24-hour settlement metrics">
+          <div class="activity-metric-card">
+            <span class="activity-metric-label">24h Settlement Volume</span>
+            <strong class="activity-metric-value" id="activity-total-volume">$18,426,950.00</strong>
+          </div>
+          <div class="activity-metric-card">
+            <span class="activity-metric-label">Active Custody Nodes</span>
+            <strong class="activity-metric-value">14 Global Desks</strong>
+          </div>
+          <div class="activity-metric-card">
+            <span class="activity-metric-label">Median Confirmation</span>
+            <strong class="activity-metric-value activity-metric-value--accent">~12s &middot; Verified</strong>
+          </div>
+        </div>
+
+        <div class="activity-feed-container">
+          <div class="activity-toolbar">
+            <div class="activity-filters" role="group" aria-label="Filter investor activity">
+              <button type="button" class="activity-filter-btn is-active" data-activity-filter="all" aria-pressed="true">All Activity</button>
+              <button type="button" class="activity-filter-btn" data-activity-filter="deposit" aria-pressed="false">Deposits</button>
+              <button type="button" class="activity-filter-btn" data-activity-filter="withdrawal" aria-pressed="false">Withdrawals</button>
+            </div>
+            <div class="activity-sync-meta">
+              <i class="fas fa-shield-alt" aria-hidden="true"></i>
+              <span>Multi-Chain Audit Stream &middot; UTC</span>
+            </div>
+          </div>
+
+          <div class="activity-feed-header" aria-hidden="true">
+            <span>Investor / Desk</span>
+            <span>Asset &amp; Network</span>
+            <span>Tx Hash</span>
+            <span>Status</span>
+            <span class="activity-col-right">Amount (USD)</span>
+          </div>
+
+          <div id="activity-feed" role="region" aria-live="polite" aria-label="Recent investor transactions"></div>
+        </div>
       </div>
     </section>
 
@@ -349,96 +387,129 @@
      
 
     <!-- ================= TESTIMONIALS SECTION ================= -->
-    <section class="testimonials">
+    <section class="testimonials" aria-labelledby="testimonials-heading">
       <div class="testimonials-header">
-        <h2>What Our Clients Say</h2>
-        <p>Hear from investors who have achieved financial success with Crispybool Investment</p>
+        <div class="testimonials-trust-bar">
+          <span class="testimonials-rating-badge">
+            <i class="fas fa-star" aria-hidden="true"></i>
+            <strong>4.9 / 5.0</strong>
+          </span>
+          <span class="testimonials-trust-text">Verified Client Rating &bull; 1,420+ Global Investors</span>
+        </div>
+        <h2 id="testimonials-heading">Trusted by Global Investors</h2>
+        <p>Verified experiences from private clients, portfolio advisors, and institutional partners growing capital with Crispybool Investment.</p>
+
+        <div class="testimonials-controls">
+          <div class="testimonials-filters" role="group" aria-label="Filter investor reviews by portfolio">
+            <button type="button" class="testimonial-filter-btn is-active" data-testimonial-filter="all" aria-pressed="true">All Reviews</button>
+            <button type="button" class="testimonial-filter-btn" data-testimonial-filter="crypto" aria-pressed="false">Crypto Assets</button>
+            <button type="button" class="testimonial-filter-btn" data-testimonial-filter="advisory" aria-pressed="false">Wealth &amp; Real Estate</button>
+            <button type="button" class="testimonial-filter-btn" data-testimonial-filter="institutional" aria-pressed="false">Institutional</button>
+          </div>
+          <div class="testimonials-nav-group">
+            <button type="button" class="testimonials-nav-btn" id="testimonialsPrev" aria-label="Previous testimonials">
+              <i class="fas fa-chevron-left" aria-hidden="true"></i>
+            </button>
+            <span class="testimonials-page-label" id="testimonialsPageLabel">1 / 2</span>
+            <button type="button" class="testimonials-nav-btn" id="testimonialsNext" aria-label="Next testimonials">
+              <i class="fas fa-chevron-right" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="testimonials-grid">
+      <div class="testimonials-grid" id="testimonialsGrid" aria-live="polite">
         <div class="testimonial-card">
-          <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
-          <div class="stars">
-            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          <div class="testimonial-card-top">
+            <div class="stars" aria-label="5 out of 5 stars">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <span class="testimonial-tier-badge">Institutional</span>
           </div>
+          <div class="quote-icon" aria-hidden="true"><i class="fas fa-quote-right"></i></div>
           <div class="testimonial-content">
-            <p>"Crispybool Investment completely transformed my approach to wealth generation. Their transparent strategies and consistent high percentage returns have provided me with unparalleled financial security."</p>
+            <p>"Crispybool completely transformed how our treasury manages digital asset yield. Their transparent reporting and scheduled settlement cycles provide reliable security."</p>
           </div>
           <div class="testimonial-author">
             <div class="testimonial-photo">
-              <img src="images/business%20man.webp" alt="Peter Thomas" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=Peter+Thomas&background=e2e8f0&color=475569&rounded=true&size=80';">
+              <img src="images/business%20man.webp" alt="Peter Thomas" loading="lazy" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Peter+Thomas&background=e2e8f0&color=475569&rounded=true&size=80';">
             </div>
             <div class="author-info">
-              <h4>Peter Thomas <i class="fas fa-check-circle verified-badge" title="Verified User"></i></h4>
-              <span>Business Owner &bull; <i class="fas fa-map-marker-alt"></i> UK</span>
-              <div class="meta-date">2 weeks ago</div>
-            </div>
-          </div>
-        </div>
-         
-
-        <div class="testimonial-card">
-          <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
-          <div class="stars">
-            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-          </div>
-          <div class="testimonial-content">
-            <p>"As a financial advisor, I am extremely selective about where I allocate funds. I confidently recommend Crispybool to my clients due to their robust risk management and exceptional market foresight."</p>
-          </div>
-          <div class="testimonial-author">
-            <div class="testimonial-photo">
-              <img src="images/testimonial%20photo%20-%20Copy.jpg" alt="Sarah Johnson" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=Sarah+Johnson&background=e2e8f0&color=475569&rounded=true&size=80';">
-            </div>
-            <div class="author-info">
-              <h4>Sarah Johnson <i class="fas fa-check-circle verified-badge" title="Verified User"></i></h4>
-              <span>Financial Advisor &bull; <i class="fas fa-map-marker-alt"></i> USA</span>
-              <div class="meta-date">1 month ago</div>
+              <h4>Peter Thomas <i class="fas fa-check-circle verified-badge" title="Verified Investor"></i></h4>
+              <span>Managing Director &bull; <i class="fas fa-map-marker-alt"></i> London, UK</span>
+              <div class="meta-date">Investor since 2022 &bull; Nov 2026</div>
             </div>
           </div>
         </div>
 
         <div class="testimonial-card">
-          <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
-          <div class="stars">
-            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+          <div class="testimonial-card-top">
+            <div class="stars" aria-label="5 out of 5 stars">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <span class="testimonial-tier-badge">Wealth &amp; Advisory</span>
           </div>
+          <div class="quote-icon" aria-hidden="true"><i class="fas fa-quote-right"></i></div>
           <div class="testimonial-content">
-            <p>"Starting with a modest capital, I've grown my portfolio significantly over the past year. The platform is incredibly intuitive, and the round-the-clock support team is simply outstanding."</p>
+            <p>"As an independent financial advisor, I audit liquidity and custody controls carefully before recommending a platform. Crispybool's risk management stands out."</p>
           </div>
           <div class="testimonial-author">
             <div class="testimonial-photo">
-              <!-- <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face" alt="Michael Brown" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=Michael+Brown&background=e2e8f0&color=475569&rounded=true&size=80';"> -->
-               <img src="images/testimony-1.jpg" alt="">
+              <img src="images/testimonial%20photo%20-%20Copy.jpg" alt="Sarah Johnson" loading="lazy" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Sarah+Johnson&background=e2e8f0&color=475569&rounded=true&size=80';">
             </div>
             <div class="author-info">
-              <h4>Michael Brown <i class="fas fa-check-circle verified-badge" title="Verified User"></i></h4>
-              <span>Tech Entrepreneur &bull; <i class="fas fa-map-marker-alt"></i> Canada</span>
-              <div class="meta-date">3 months ago</div>
+              <h4>Sarah Johnson <i class="fas fa-check-circle verified-badge" title="Verified Investor"></i></h4>
+              <span>Wealth Advisor &bull; <i class="fas fa-map-marker-alt"></i> New York, USA</span>
+              <div class="meta-date">Investor since 2023 &bull; Oct 2026</div>
             </div>
           </div>
         </div>
 
         <div class="testimonial-card">
-          <div class="quote-icon"><i class="fas fa-quote-right"></i></div>
-          <div class="stars">
-            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+          <div class="testimonial-card-top">
+            <div class="stars" aria-label="4.5 out of 5 stars">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+            </div>
+            <span class="testimonial-tier-badge">Crypto Assets</span>
           </div>
+          <div class="quote-icon" aria-hidden="true"><i class="fas fa-quote-right"></i></div>
           <div class="testimonial-content">
-            <p>"The stability and consistent profit margins from Crispybool have given me the confidence to scale my investments. It is a premium platform built for serious, forward-thinking investors."</p>
+            <p>"Starting with the Standard Plan, I scaled my BTC and USDT allocations smoothly. Withdrawals settle on time and live desk support responds within minutes."</p>
           </div>
           <div class="testimonial-author">
             <div class="testimonial-photo">
-              <!-- <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face" alt="Emily Davis" loading="lazy" onerror="this.src='https://ui-avatars.com/api/?name=Emily+Davis&background=e2e8f0&color=475569&rounded=true&size=80';"> -->
-               <img src="images/testimony-3.jpg" alt="Emily Davis" loading="lazy">
+              <img src="images/testimony-1.jpg" alt="Michael Brown" loading="lazy" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Michael+Brown&background=e2e8f0&color=475569&rounded=true&size=80';">
             </div>
             <div class="author-info">
-              <h4>Emily Davis <i class="fas fa-check-circle verified-badge" title="Verified User"></i></h4>
-              <span>Professional Investor &bull; <i class="fas fa-map-marker-alt"></i> Australia</span>
-              <div class="meta-date">Recently</div>
+              <h4>Michael Brown <i class="fas fa-check-circle verified-badge" title="Verified Investor"></i></h4>
+              <span>Tech Founder &bull; <i class="fas fa-map-marker-alt"></i> Toronto, Canada</span>
+              <div class="meta-date">Investor since 2024 &bull; Nov 2026</div>
             </div>
           </div>
         </div>
-         
+
+        <div class="testimonial-card">
+          <div class="testimonial-card-top">
+            <div class="stars" aria-label="5 out of 5 stars">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            </div>
+            <span class="testimonial-tier-badge">Crypto Assets</span>
+          </div>
+          <div class="quote-icon" aria-hidden="true"><i class="fas fa-quote-right"></i></div>
+          <div class="testimonial-content">
+            <p>"The stability, multi-chain funding options, and clear dashboard tracking make Crispybool effortless for long-term portfolio compounding."</p>
+          </div>
+          <div class="testimonial-author">
+            <div class="testimonial-photo">
+              <img src="images/testimony-3.jpg" alt="Emily Davis" loading="lazy" onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=Emily+Davis&background=e2e8f0&color=475569&rounded=true&size=80';">
+            </div>
+            <div class="author-info">
+              <h4>Emily Davis <i class="fas fa-check-circle verified-badge" title="Verified Investor"></i></h4>
+              <span>Portfolio Strategist &bull; <i class="fas fa-map-marker-alt"></i> Sydney, Australia</span>
+              <div class="meta-date">Investor since 2023 &bull; Dec 2026</div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- ================= TESTIMONIAL SUBMISSION FORM ================= -->
