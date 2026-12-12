@@ -44,38 +44,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     .admin-main-grid {
       display: grid;
-      grid-template-columns: 65% 35%;
+      grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
       gap: 24px;
       align-items: start;
     }
     .transactions-panel {
       background-color: var(--panel-bg);
-      border-radius: 12px;
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       border: 1px solid var(--border-color);
       overflow: hidden;
+      scroll-margin-top: 120px;
     }
     .transactions-header {
       padding: 16px 20px;
       border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
     .transactions-header h2 {
-      font-size: 18px;
-      font-weight: 600;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
       margin: 0;
     }
     .filters {
       display: flex;
-      gap: 16px;
-      padding: 16px 20px;
+      gap: 12px;
+      padding: 14px 20px;
       flex-wrap: wrap;
+      background-color: #f8fafc;
+      border-bottom: 1px solid var(--border-color);
     }
     .filters input, .filters select {
-      padding: 8px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
+      padding: 10px 12px;
+      min-height: 42px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
       font-size: 14px;
       background-color: var(--panel-bg);
+      color: var(--text-primary);
+    }
+    .filters input {
+      flex: 1 1 220px;
     }
     .filters input:focus, .filters select:focus {
       outline: 2px solid var(--accent-blue);
@@ -83,6 +95,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     .transactions-table-container {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
     .transactions-table {
       width: 100%;
@@ -90,51 +103,82 @@ document.addEventListener('DOMContentLoaded', async () => {
       text-align: left;
     }
     .transactions-table th, .transactions-table td {
-      padding: 12px 20px;
-      font-size: 14px;
+      padding: 12px 16px;
+      font-size: 13.5px;
       white-space: nowrap;
     }
       
-    .transactions-table thead { background-color: #f9fafb; }
-    .transactions-table th { font-weight: 600; color: var(--text-secondary); }
+    .transactions-table thead { background-color: #f8fafc; }
+    .transactions-table th { font-weight: 600; color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
     .transactions-table tbody tr { border-top: 1px solid var(--border-color); }
-    .transactions-table tbody tr:hover { background-color: #f9fafb; }
+    .transactions-table tbody tr:hover { background-color: #f8fafc; }
     .address-col {
-      min-width: 320px; /* Provides ample space for full crypto addresses */
-      max-width: 320px;
+      max-width: 240px;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; /* Monospace for easier reading of hashes */
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
     }
     .status-badge {
       display: inline-block;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
     }
-    .status-badge.success { background-color: #d1fae5; color: #065f46; }
+    .status-badge.success,
+    .status-badge.successful { background-color: #d1fae5; color: #065f46; }
     .status-badge.failed { background-color: #fee2e2; color: #991b1b; }
     .status-badge.pending { background-color: #fef3c7; color: #92400e; }
-    .action-buttons .btn {
-      border: none;
-      background: none;
-      cursor: pointer;
-      font-size: 18px;
-      padding: 4px;
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .action-buttons .btn.approve { color: var(--accent-green); }
-    .action-buttons .btn.reject { color: var(--accent-red); }
+    .action-buttons .btn {
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .action-buttons .btn.approve {
+      background: #ecfdf5;
+      color: #059669;
+      border-color: #a7f3d0;
+    }
+    .action-buttons .btn.approve:hover {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .action-buttons .btn.reject {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+    .action-buttons .btn.reject:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
     .chat-panel {
       display: flex;
       flex-direction: column;
       background-color: var(--panel-bg);
-      border-radius: 12px;
-      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       border: 1px solid var(--border-color);
-      height: 75vh;
-      max-height: 800px;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      height: 72vh;
+      max-height: 760px;
+      min-height: 460px;
+      overflow: hidden;
+      scroll-margin-top: 120px;
+      transition: box-shadow 0.25s ease;
     }
     .chat-panel.expanded {
       position: fixed;
@@ -226,28 +270,115 @@ document.addEventListener('DOMContentLoaded', async () => {
     #adminAttachBtn:hover {
       color: var(--text-primary);
     }
-    @media (max-width: 1200px) {
+    @media (max-width: 1120px) {
       .admin-main-grid { grid-template-columns: 1fr; }
-      .chat-panel { height: 80vh; }
+      .chat-panel { height: 68vh; min-height: 440px; }
     }
     @media (max-width: 768px) {
-      .filters { flex-direction: column; align-items: stretch; }
-      .chat-interface { flex-direction: column; }
-      .user-list-container { 
-        width: 100%; 
-        max-height: 65px; /* Compact user list to give chat area more room */
-        border-right: none; 
-        border-bottom: 1px solid var(--border-color); 
-        display: flex; 
-        flex-direction: row; /* Force horizontal alignment */
-        overflow-x: auto; 
-        overflow-y: hidden; 
-        -webkit-overflow-scrolling: touch; /* Smooth horizontal scroll on iOS */
+      .filters { flex-direction: column; align-items: stretch; padding: 12px 14px; gap: 10px; }
+      .filters input, .filters select { width: 100%; font-size: 16px; }
+      .transactions-header { padding: 14px; }
+
+      /* Mobile Card-View Transformation for Transactions & Support Tables */
+      .transactions-table-container { overflow-x: visible; }
+      .transactions-table thead { display: none; }
+      .transactions-table,
+      .transactions-table tbody,
+      .transactions-table tr,
+      .transactions-table td {
+        display: block;
+        width: 100%;
       }
-      .user-list-item { border-bottom: none; border-right: 1px solid var(--border-color); white-space: nowrap; flex-shrink: 0; /* Prevents items from squishing together */ }
-      .chat-panel { height: 75vh; min-height: 450px; }
-      .message-bubble { max-width: 90%; font-size: 14px; } /* Expand bubbles for narrower screens */
-      #adminReplyInput { font-size: 16px; /* Prevents auto-zoom on mobile iOS Safari */ }
+      .transactions-table tbody {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        background: #f8fafc;
+      }
+      .transactions-table tbody tr {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 12px 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      .transactions-table tbody tr:hover { background: #ffffff; }
+      .transactions-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px solid #f1f5f9;
+        white-space: normal;
+        text-align: right;
+        font-size: 13.5px;
+      }
+      .transactions-table td:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+      }
+      .transactions-table td::before {
+        content: attr(data-label);
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-secondary);
+        text-align: left;
+        flex-shrink: 0;
+      }
+      .transactions-table td[colspan]::before {
+        display: none;
+      }
+      .transactions-table td[colspan] {
+        justify-content: center;
+        text-align: center;
+      }
+      .address-col {
+        min-width: 0;
+        max-width: none;
+        word-break: break-all;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .action-buttons {
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        width: 100%;
+      }
+      .action-buttons .btn {
+        flex: 1 1 110px;
+        min-height: 42px;
+      }
+
+      /* Mobile Chat Layout */
+      .chat-interface { flex-direction: column; }
+      .user-list-container {
+        width: 100%;
+        max-height: 60px;
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+      }
+      .user-list-item {
+        border-bottom: none;
+        border-right: 1px solid var(--border-color);
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 10px 14px;
+      }
+      .chat-panel { height: 72dvh; min-height: 420px; }
+      .chat-panel.expanded { height: 100dvh; }
+      .message-bubble { max-width: 88%; font-size: 14px; }
+      .admin-reply-form { padding: 10px; gap: 8px; }
+      #adminReplyInput { font-size: 16px; min-height: 42px; }
+      #adminSendBtn { min-height: 42px; padding: 8px 16px; }
     }
   `;
   document.head.appendChild(adminStyles);
@@ -431,6 +562,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     return 'N/A';
   }
 
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function renderTransactions(data) {
     // Completely align headers to match the row data perfectly
     const theadRow = document.querySelector('.transactions-table thead tr');
@@ -458,25 +598,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     data.forEach(tx => {
-      const email = tx.profiles?.email || '⚠️ Missing';
+      const email = escapeHtml(tx.profiles?.email || '⚠️ Missing');
       const rawStatus = tx.status || 'Pending';
       const statusLower = rawStatus.toLowerCase().trim();
+      const safeId = escapeHtml(tx.id);
 
       const row = document.createElement('tr');
       row.innerHTML = `
         <td data-label="Email">${email}</td>
-        <td data-label="Type">${tx.type}</td>
+        <td data-label="Type">${escapeHtml(tx.type)}</td>
         <td data-label="Amount">$${Number(tx.amount).toFixed(2)}</td>
-        <td data-label="Plan">${tx.plan || '-'}</td>
-        <td data-label="Duration">${tx.duration ? tx.duration + ' Days' : formatDuration(tx.contract_duration)}</td>
-        <td data-label="Method">${tx.method || '-'}</td>
-        <td data-label="Address" class="address-col" title="${tx.address || ''}">${tx.address || '-'}</td>
-        <td data-label="Status"><span class="status-badge ${statusLower}">${rawStatus}</span></td>
+        <td data-label="Plan">${escapeHtml(tx.plan || '-')}</td>
+        <td data-label="Duration">${tx.duration ? `${escapeHtml(tx.duration)} Days` : formatDuration(tx.contract_duration)}</td>
+        <td data-label="Method">${escapeHtml(tx.method || '-')}</td>
+        <td data-label="Address" class="address-col" title="${escapeHtml(tx.address || '')}">${escapeHtml(tx.address || '-')}</td>
+        <td data-label="Status"><span class="status-badge ${escapeHtml(statusLower)}">${escapeHtml(rawStatus)}</span></td>
         <td data-label="Date">${new Date(tx.created_at).toLocaleString()}</td>
         <td data-label="Action" class="action-buttons">
           ${
             statusLower === 'pending'
-              ? `<button class="btn approve" title="Approve" onclick="approve('${tx.id}')">✔</button><button class="btn reject" title="Reject" onclick="reject('${tx.id}')">✖</button>`
+              ? `<button class="btn approve" title="Approve" onclick="approve('${safeId}')">✔ Approve</button><button class="btn reject" title="Reject" onclick="reject('${safeId}')">✖ Reject</button>`
               : '-'
           }
         </td>
@@ -819,9 +960,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   ========================== */
   async function initSupportPanel() {
     // Dynamically create support panel to reuse existing CSS classes securely
-    const supportPanel = document.createElement('div');
-    supportPanel.className = 'transactions-panel'; 
+    const supportPanel = document.createElement('section');
+    supportPanel.className = 'transactions-panel';
+    supportPanel.id = 'section-support';
     supportPanel.style.marginTop = '24px';
+    supportPanel.style.scrollMarginTop = '120px';
     supportPanel.innerHTML = `
       <div class="transactions-header">
         <h2>Support Requests</h2>
@@ -876,9 +1019,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         const row = document.createElement('tr');
         row.innerHTML = `
           <td data-label="Date">${new Date(req.created_at).toLocaleString()}</td>
-          <td data-label="Name">${req.name || '-'}</td>
-          <td data-label="Email">${req.email || '-'}</td>
-          <td data-label="Description" style="white-space: normal; min-width: 250px; max-width: 400px; line-height: 1.4;">${req.description || '-'}</td>
+          <td data-label="Name">${escapeHtml(req.name || '-')}</td>
+          <td data-label="Email">${escapeHtml(req.email || '-')}</td>
+          <td data-label="Description" style="white-space: normal; line-height: 1.45;">${escapeHtml(req.description || '-')}</td>
         `;
         supportBody.appendChild(row);
       });
