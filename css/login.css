@@ -185,12 +185,100 @@ button[type="submit"] {
   text-decoration: underline;
 }
 
-.message {
-  margin-bottom: 18px;
-  font-size: 15px;
-  font-weight: 500;
-  min-height: 22px;
+/* Polished Notification Card */
+.auth-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  border-left-width: 4px;
+  font-size: 14px;
+  line-height: 1.5;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  animation: authAlertIn 0.25s ease-out;
+}
+
+.auth-alert[hidden] {
+  display: none;
+}
+
+.auth-alert--error {
+  background-color: #fef2f2;
+  border-color: #fecaca;
+  border-left-color: #dc2626;
+  color: #991b1b;
+}
+
+.auth-alert--success {
+  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+  border-left-color: #059669;
+  color: #065f46;
+}
+
+.auth-alert__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.auth-alert--error .auth-alert__icon {
   color: #dc2626;
+}
+
+.auth-alert--success .auth-alert__icon {
+  color: #059669;
+}
+
+.auth-alert__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-alert__title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.auth-alert__text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.auth-alert__close {
+  background: transparent;
+  border: none;
+  color: currentColor;
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 2px;
+  line-height: 1;
+  font-size: 16px;
+  flex-shrink: 0;
+  width: auto;
+  transition: opacity 0.15s ease;
+}
+
+.auth-alert__close:hover {
+  opacity: 1;
+}
+
+@keyframes authAlertIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .register {
@@ -246,8 +334,13 @@ button[type="submit"] {
     padding: 25px 20px;
   }
 
-  .message {
-    font-size: 14px;
+  .auth-alert {
+    padding: 12px 14px;
+    font-size: 13px;
+  }
+
+  .auth-alert__close {
+    padding: 2px;
   }
 
   input {

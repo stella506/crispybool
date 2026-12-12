@@ -17,10 +17,44 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // --- HELPER FUNCTIONS ---
-  function displayMessage(text, color) {
-    message.textContent = text;
-    message.style.color = color;
-    // message.style.fontWeight = 'bold';
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function displayMessage(text, colorOrType) {
+    if (!text) {
+      message.innerHTML = '';
+      message.hidden = true;
+      message.className = 'auth-alert';
+      return;
+    }
+
+    const isSuccess = colorOrType === 'green' || colorOrType === 'success';
+    const variant = isSuccess ? 'success' : 'error';
+    const title = isSuccess ? 'Authentication Successful' : 'Sign-In Notice';
+    const iconSvg = isSuccess
+      ? '<svg class="auth-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+      : '<svg class="auth-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>';
+
+    message.className = `auth-alert auth-alert--${variant}`;
+    message.hidden = false;
+    message.innerHTML = `
+      ${iconSvg}
+      <div class="auth-alert__body">
+        <strong class="auth-alert__title">${title}</strong>
+        <p class="auth-alert__text">${escapeHtml(text)}</p>
+      </div>
+      <button type="button" class="auth-alert__close" aria-label="Dismiss notification">&times;</button>
+    `;
+
+    message.querySelector('.auth-alert__close')?.addEventListener('click', () => {
+      displayMessage('');
+    });
   }
 
   function isValidEmail(email) {

@@ -69,6 +69,17 @@
   background-color: rgba(0, 200, 150, 0.08);
 }
 
+.navbar-logo-img {
+  width: 54px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
+  background: #ffffff;
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+
 .logo-icon {
   font-size: 1.5rem;
   display: flex;

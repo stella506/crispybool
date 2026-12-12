@@ -43,32 +43,84 @@ body.translated-rtl .navbar {
 }
 
 /* =========================
-   LOGO
+   LOGO & COMPANY WORDMARK
 ========================= */
 .logo {
   display: inline-flex;
   align-items: center;
-  /* gap: 0.1rem; */
+  gap: 10px;
   font-family: 'Poppins', sans-serif;
-  font-size: 1.15rem;
-  font-weight: 700;
   text-decoration: none;
-  color: #000;
-  letter-spacing: -0.3px;
+  color: #0f172a;
+  transition: opacity 0.2s ease;
+}
+
+.logo:hover {
+  opacity: 0.92;
 }
 
 .logo-img {
-  width: 44px;
-  height: 44px;
+  width: 64px;
+  height: 42px;
   object-fit: contain;
-  display: inline-block;
+  display: block;
+  flex-shrink: 0;
+  mix-blend-mode: multiply;
+  border-radius: 6px;
 }
 
 .logo-text {
-  display: inline-block;
-  line-height: 1;
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.05;
+  padding-left: 10px;
+  border-left: 1.5px solid rgba(139, 30, 36, 0.28);
   margin: 0;
+}
+
+.logo-brand-main {
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  background: linear-gradient(135deg, #0f172a 0%, #7f1d1d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.logo-brand-sub {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b45309;
+  margin-top: 2px;
+}
+
+@media (max-width: 480px) {
+  .logo {
+    gap: 8px;
+  }
+
+  .logo-img {
+    width: 52px;
+    height: 34px;
+  }
+
+  .logo-text {
+    padding-left: 8px;
+  }
+
+  .logo-brand-main {
+    font-size: 0.98rem;
+  }
+
+  .logo-brand-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.13em;
+  }
 }
 
 

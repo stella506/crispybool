@@ -89,24 +89,69 @@ handleReferral();
   // --- MESSAGE ELEMENT ---
   let messageEl = document.getElementById('signup-message');
   if (!messageEl) {
-    messageEl = document.createElement('p');
+    messageEl = document.createElement('div');
     messageEl.id = 'signup-message';
-    messageEl.style.fontWeight = '500';
-    messageEl.style.textAlign = 'center';
-    messageEl.style.marginBottom = '15px';
-    messageEl.style.whiteSpace = 'pre-line'; // Preserves formatting for multiple errors
-    form.prepend(messageEl);
+    messageEl.className = 'auth-alert';
+    messageEl.setAttribute('role', 'alert');
+    messageEl.setAttribute('aria-live', 'polite');
+    messageEl.hidden = true;
+    form.before(messageEl);
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function displayMessage(text, isError) {
-    messageEl.textContent = text;
-    messageEl.style.color = isError ? 'red' : 'green';
+    if (!text) {
+      messageEl.innerHTML = '';
+      messageEl.hidden = true;
+      messageEl.className = 'auth-alert';
+      return;
+    }
+
+    const variant = isError ? 'error' : 'success';
+    const iconSvg = isError
+      ? '<svg class="auth-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+      : '<svg class="auth-alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>';
+
+    const lines = String(text).split(/\n+/).map(l => l.trim()).filter(Boolean);
+    let title = isError ? 'Registration Notice' : 'Account Created';
+    let bodyHtml = '';
+
+    if (lines.length > 1 && lines[0].endsWith(':')) {
+      title = escapeHtml(lines[0].replace(/:$/, ''));
+      const listItems = lines.slice(1).map(item => `<li>${escapeHtml(item)}</li>`).join('');
+      bodyHtml = `<ul class="auth-alert__list">${listItems}</ul>`;
+    } else {
+      bodyHtml = `<p class="auth-alert__text">${escapeHtml(lines.join(' '))}</p>`;
+    }
+
+    messageEl.className = `auth-alert auth-alert--${variant}`;
+    messageEl.hidden = false;
+    messageEl.innerHTML = `
+      ${iconSvg}
+      <div class="auth-alert__body">
+        <strong class="auth-alert__title">${title}</strong>
+        ${bodyHtml}
+      </div>
+      <button type="button" class="auth-alert__close" aria-label="Dismiss notification">&times;</button>
+    `;
+
+    messageEl.querySelector('.auth-alert__close')?.addEventListener('click', () => {
+      displayMessage('');
+    });
   }
 
   // --- FORM SUBMISSION ---
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
-    messageEl.textContent = ''; // Clear previous messages
+    displayMessage(''); // Clear previous messages
 
     const errors = [];
     const emailValue = emailInput.value.trim();
