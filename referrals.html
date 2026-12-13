@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Referrals - Crispybool Investment</title>
+
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/dashboard-nav.css">
+  <link rel="stylesheet" href="css/referrals.css">
+
+  <script type="module" src="js/dashboard-nav.js"></script>
+  <script type="module" src="js/referrals.js"></script>
+</head>
+<body>
+  <header>
+    <div id="navbar-container"></div>
+  </header>
+
+  <main class="dashboard referrals-page">
+    <a class="referrals-back-link" href="dashboard.html">← Back to dashboard</a>
+
+    <section class="dashboard-header referrals-page-header">
+      <span class="referrals-eyebrow">Referral network</span>
+      <h1>Your referrals</h1>
+      <p>Keep track of everyone who joined Crispybool through your referral link.</p>
+    </section>
+
+    <section class="referrals-panel" aria-labelledby="referralsTitle">
+      <div class="referrals-panel-header">
+        <div>
+          <h2 id="referralsTitle">People you’ve invited</h2>
+          <p id="referralsCount">Loading your referral network…</p>
+        </div>
+        <label class="referrals-search-wrap">
+          <span class="visually-hidden">Search referrals</span>
+          <input id="referralsSearch" type="search" placeholder="Search referrals" autocomplete="off">
+        </label>
+      </div>
+
+      <div id="referralsState" class="referrals-state" role="status" aria-live="polite">
+        Loading your referrals…
+      </div>
+      <div id="referralsList" class="referrals-list" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>

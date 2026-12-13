@@ -26,7 +26,6 @@ document.addEventListener('DOMContentLoaded', async function () {
   const referralCodeInput = document.getElementById('referralCodeInput');
   const copyReferralBtn = document.getElementById('copyReferralBtn');
 
-  const referralListContainer = document.getElementById('referralList');
   const referralCountBadge = document.getElementById('referralCountBadge');
 
   let currentUser = null;
@@ -43,7 +42,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       <h3 style="margin: 0 0 8px; font-size: 1.15rem; color: var(--primary, #1e3a5f);">Transfer Profit</h3>
       <p style="margin: 0; color: var(--text-secondary, #64748b); font-size: 0.9rem;">Move your earnings securely to your main balance</p>
     </div>
-    <button style="padding: 10px 20px; background: linear-gradient(135deg, #d1af7e 30%, #6a040f 100%); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; pointer-events: none; white-space: nowrap;">Transfer Now</button>
+    <button style="padding: 10px 20px; background: linear-gradient(135deg, #176b68 0%, #145d5a 100%); color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; pointer-events: none; white-space: nowrap;">Transfer Now</button>
   `;
 
   // STRICT PLACEMENT: Insert safely below the withdrawal card logic
@@ -67,7 +66,7 @@ document.addEventListener('DOMContentLoaded', async function () {
       </p>
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <input type="number" id="transferAmountInput" placeholder="Enter amount to transfer" min="0.01" step="0.01" style="width: 100%; padding: 14px 16px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 1rem; color: var(--text-primary, #0f172a); box-sizing: border-box; background: transparent;">
-        <button id="submitTransferBtn" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #d1af7e 30%, #6a040f 100%); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 1rem; transition: opacity 0.2s;">Transfer to Balance</button>
+        <button id="submitTransferBtn" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #176b68 0%, #145d5a 100%); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 1rem; transition: opacity 0.2s;">Transfer to Balance</button>
       </div>
       <p id="transferMsg" style="margin: 16px 0 0; font-size: 0.9rem; font-weight: 500; display: none; text-align: center;"></p>
     </div>
@@ -396,13 +395,12 @@ document.addEventListener('DOMContentLoaded', async function () {
       profile.transactionError = !!txError;
 
       // 4️⃣ REFERRALS
-      const { data: referrals, error: refError } = await supabase
+      const { count: referralCount, error: refError } = await supabase
         .from('profiles')
-        .select('username, email, created_at')
-        .eq('referred_by', profile.username)
-        .order('created_at', { ascending: false });
+        .select('id', { count: 'exact', head: true })
+        .eq('referred_by', profile.username);
 
-      profile.referrals = refError ? [] : referrals;
+      profile.referralCount = referralCount || 0;
       profile.referralError = !!refError;
 
       // 4.5️⃣ ACTIVE INVESTMENTS
@@ -456,6 +454,12 @@ document.addEventListener('DOMContentLoaded', async function () {
       referralCodeInput.value = referralLink;
     }
 
+    if (referralCountBadge) {
+      referralCountBadge.textContent = data.referralError ? '—' : data.referralCount;
+      referralCountBadge.setAttribute('aria-label', data.referralError
+        ? 'Referral count unavailable'
+        : `${data.referralCount} referrals`);
+    }
   
     if (transactionHistory) {
       if (data.transactionError) {
@@ -596,49 +600,6 @@ document.addEventListener('DOMContentLoaded', async function () {
       }
     }
 
-    // 🔥 --- REFERRAL LIST ---
-    if (referralListContainer) {
-      if (data.referralError) {
-        referralListContainer.innerHTML = '<p style="color:red;">Failed to load referrals.</p>';
-        return;
-      }
-
-      const refs = data.referrals || [];
-
-      // Update count
-      if (referralCountBadge) {
-        referralCountBadge.textContent = refs.length;
-      }
-
-      if (!refs.length) {
-        referralListContainer.innerHTML = `
-          <div class="referral-empty-state">
-            <h3>No Referrals Yet</h3>
-            <p>Share your referral link to start earning.</p>
-          </div>
-        `;
-        return;
-      }
-
-      const avatarColors = ['avatar-green', 'avatar-blue', 'avatar-purple', 'avatar-orange'];
-
-      referralListContainer.innerHTML = refs.map((user, index) => {
-        const initials = user.username.substring(0, 2).toUpperCase();
-        const avatarClass = avatarColors[index % avatarColors.length];
-        const joinDate = new Date(user.created_at).toLocaleDateString();
-
-        return `
-          <div class="referral-item">
-            <div class="referral-avatar ${avatarClass}">${initials}</div>
-            <div>
-              <strong>${user.username}</strong><br>
-              <small>${user.email}</small><br>
-              <small>Joined: ${joinDate}</small>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
   }
 
   // --- COPY REFERRAL LINK ---

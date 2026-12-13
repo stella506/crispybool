@@ -1,0 +1,187 @@
+.referrals-page {
+  width: min(100% - 48px, 1040px);
+  margin: 40px auto 72px;
+  gap: 22px;
+}
+
+.referrals-back-link {
+  width: fit-content;
+  color: #176b68;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.referrals-back-link:hover {
+  color: #125653;
+}
+
+.referrals-page-header {
+  padding: 0 0 4px;
+}
+
+.referrals-eyebrow {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #176b68;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.referrals-panel {
+  padding: 26px;
+  background: #fff;
+  border: 1px solid #e2e9ef;
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(20, 45, 67, 0.03), 0 10px 24px rgba(20, 45, 67, 0.035);
+}
+
+.referrals-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e2e9ef;
+}
+
+.referrals-panel-header h2 {
+  margin: 0;
+  color: #172b3d;
+  font-size: 1.08rem;
+  letter-spacing: -0.02em;
+}
+
+.referrals-panel-header p {
+  margin: 5px 0 0;
+  color: #687b8d;
+  font-size: 0.84rem;
+}
+
+.referrals-search-wrap {
+  width: min(100%, 280px);
+}
+
+.referrals-search-wrap input {
+  width: 100%;
+  padding: 10px 13px;
+  color: #172b3d;
+  background: #f8fafb;
+  border: 1px solid #e2e9ef;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.referrals-search-wrap input:focus {
+  outline: 3px solid rgba(23, 107, 104, 0.16);
+  border-color: #69a59c;
+}
+
+.referrals-list {
+  display: grid;
+  gap: 10px;
+}
+
+.referral-record {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: #fbfcfd;
+  border: 1px solid #e8edf1;
+  border-radius: 11px;
+}
+
+.referral-record-avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  color: #176b68;
+  background: #e9f4f2;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.referral-record-details {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.referral-record-name {
+  overflow: hidden;
+  color: #172b3d;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.referral-record-email,
+.referral-record-date {
+  color: #687b8d;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.referrals-state {
+  padding: 30px 18px;
+  color: #687b8d;
+  background: #f8fafb;
+  border: 1px dashed #d9e3e9;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.referrals-state[hidden],
+.referrals-search-wrap[hidden] {
+  display: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .referrals-page {
+    width: calc(100% - 32px);
+    margin: 28px auto 48px;
+    gap: 18px;
+  }
+
+  .referrals-panel {
+    padding: 18px;
+  }
+
+  .referrals-panel-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .referrals-search-wrap {
+    width: 100%;
+  }
+
+  .referral-record {
+    padding: 12px;
+  }
+}

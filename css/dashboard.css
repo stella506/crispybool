@@ -1401,4 +1401,785 @@ background: rgba(255, 255, 255, 0.98);
   .referral-empty-message {
     font-size: 0.8rem;
   }
+  
+}
+
+/* ================================
+   DASHBOARD VISUAL REFRESH
+================================== */
+:root {
+  --primary: #17324d;
+  --secondary: #176b68;
+  --accent: #e48a68;
+  --background: #f3f6fa;
+  --card-bg: #ffffff;
+  --text-primary: #172b3d;
+  --text-secondary: #687b8d;
+  --border: #e2e9ef;
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  line-height: 1.55;
+}
+
+#google_translate_element {
+  min-height: 0;
+  max-width: 1200px;
+  margin: 8px auto 0;
+  padding: 0 24px;
+  text-align: right;
+}
+
+.dashboard {
+  width: min(1200px, calc(100% - 48px));
+  margin: 32px auto 64px;
+  gap: 24px;
+  overflow: visible;
+}
+
+.dashboard-header {
+  margin: 0;
+  padding: 8px 0 2px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.dashboard-header::before {
+  display: none;
+}
+
+.dashboard-header h1 {
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+  text-shadow: none;
+}
+
+.dashboard-header h1 span {
+  color: var(--secondary);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.dashboard-header p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.dashboard-meta {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 14px 18px;
+  background: #edf5f4;
+  border: 1px solid #dcebe8;
+  border-radius: 12px;
+}
+
+.dashboard-meta::before {
+  display: none;
+}
+
+.status-pill {
+  gap: 8px;
+  padding: 6px 11px;
+  color: #176b55;
+  background: #e1f3eb;
+  border: 1px solid #c8e8d9;
+  border-radius: 999px;
+  box-shadow: none;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.status-pill::before {
+  position: static;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  background: #20a36b;
+  border-radius: 50%;
+}
+
+.status-pill:hover::before {
+  left: auto;
+}
+
+.dashboard-meta p {
+  max-width: none;
+  color: #496376;
+  font-size: 0.86rem;
+  font-weight: 400;
+  text-align: right;
+  opacity: 1;
+}
+
+.balance-section {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.balance-section .card,
+.card {
+  padding: 24px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(20, 45, 67, 0.03), 0 10px 24px rgba(20, 45, 67, 0.035);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.balance-section .card {
+  min-height: 152px;
+  margin: 0;
+  padding: 22px 24px;
+  overflow: hidden;
+}
+
+.balance-section .card::after {
+  position: absolute;
+  inset: auto 0 0;
+  width: auto;
+  height: 3px;
+  background: linear-gradient(90deg, #1d8d79, #83cbb4);
+}
+
+.balance-section .profit-card::after {
+  background: linear-gradient(90deg, #5476a6, #a9bedb);
+}
+
+.balance-section .bonus-card::after {
+  background: linear-gradient(90deg, #bd8a4c, #e8c99a);
+}
+
+.balance-section h4 {
+  margin: 0 0 22px;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.balance-section .card-value {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(1.6rem, 2.5vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+}
+
+.dashboard > .card {
+  margin: 0;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #d3e0e8;
+  box-shadow: 0 8px 18px rgba(20, 45, 67, 0.07);
+}
+
+.card h3 {
+  margin: 0 0 14px;
+  color: var(--text-primary);
+  font-size: 1.06rem;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.card p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.investments-card {
+  padding: 26px;
+}
+
+#activeInvestmentsList {
+  margin-top: 18px;
+}
+
+#totalActiveInvestment {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  color: var(--secondary);
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.modern-investment-card {
+  margin-top: 12px;
+  padding: 20px;
+  background: #fbfcfd;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.modern-inv-header,
+.modern-inv-body,
+.modern-inv-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.modern-inv-header {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modern-inv-header h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  letter-spacing: 0.02em;
+}
+
+.modern-inv-status {
+  padding: 5px 9px;
+  color: #176b55;
+  background: #e1f3eb;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.modern-inv-body {
+  padding: 18px 0;
+}
+
+.modern-inv-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.modern-inv-stat-label {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.modern-inv-stat-value {
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.modern-inv-stat-value.profit {
+  color: var(--secondary);
+}
+
+.modern-inv-progress-bar {
+  height: 7px;
+  overflow: hidden;
+  background: #e8eef2;
+  border-radius: 999px;
+}
+
+.modern-inv-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #176b68, #49aa8b);
+  border-radius: inherit;
+}
+
+.modern-inv-footer {
+  flex-wrap: wrap;
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.modern-inv-countdown {
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+.modern-inv-empty,
+.history-empty {
+  padding: 24px;
+  color: var(--text-secondary);
+  background: #f8fafb;
+  border: 1px dashed #d9e3e9;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.dashboard-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  background: transparent;
+}
+
+.dashboard-grid > .card {
+  min-height: 150px;
+  margin: 0;
+}
+
+.dashboard-grid > .action-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.dashboard-grid > .action-card h3 {
+  margin-bottom: 28px;
+}
+
+.dashboard-grid > .history-card,
+.dashboard-grid > .referral-card,
+.dashboard-grid > .transfer-profit-card {
+  grid-column: 1 / -1;
+}
+
+.dashboard-grid > .history-card {
+  min-height: 0;
+}
+
+.dashboard-grid > .receipt-card,
+.dashboard-grid > .settings-card {
+  min-height: 0;
+}
+
+.dashboard-grid > .referral-card p {
+  max-width: 600px;
+}
+
+.dashboard-grid > .transfer-profit-card {
+  margin: 0 !important;
+}
+
+.card button {
+  margin-top: 12px;
+  padding: 11px 18px;
+  color: #fff;
+  background: var(--secondary);
+  border: 1px solid var(--secondary);
+  border-radius: 9px;
+  box-shadow: none;
+  font-family: var(--font-secondary);
+  font-size: 0.86rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.card button:hover {
+  background: #125653;
+  border-color: #125653;
+  box-shadow: 0 4px 10px rgba(23, 107, 104, 0.18);
+  transform: translateY(-1px);
+}
+
+.card button:focus-visible,
+.input-copy-group input:focus-visible {
+  outline: 3px solid rgba(23, 107, 104, 0.24);
+  outline-offset: 2px;
+}
+
+.input-copy-group {
+  max-width: 720px;
+  gap: 8px;
+}
+
+.input-copy-group input {
+  min-width: 0;
+  padding: 11px 13px;
+  background: #f8fafb;
+  border-color: var(--border);
+  border-radius: 9px;
+  font-size: 0.86rem;
+}
+
+.input-copy-group button {
+  margin: 0;
+}
+
+.transaction-table-container {
+  max-height: 330px;
+  border-color: var(--border);
+  border-radius: 10px;
+}
+
+.transaction-table {
+  min-width: 560px;
+  font-size: 0.84rem;
+}
+
+.transaction-table thead {
+  background: #f5f8fa;
+  box-shadow: none;
+}
+
+.transaction-table thead th {
+  padding: 12px 14px;
+  color: var(--text-secondary);
+  background: #f5f8fa;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+
+.transaction-table td {
+  padding: 12px 14px;
+}
+
+.transaction-table tbody tr:hover {
+  background: #f8fbfb;
+}
+
+.referral-section {
+  margin: 0;
+  padding: 26px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(20, 45, 67, 0.03), 0 10px 24px rgba(20, 45, 67, 0.035);
+}
+
+.referral-header {
+  gap: 16px;
+  margin: 0 0 20px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.referral-header > div {
+  flex: 0 0 auto;
+}
+
+.referral-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+#referralCountBadge {
+  display: grid;
+  min-width: 36px;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  color: var(--secondary);
+  background: #e9f4f2;
+  border: 1px solid #d8eae6;
+  border-radius: 10px;
+  box-shadow: none;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+#referralList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.referral-item {
+  flex-direction: row;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  background: #fbfcfd;
+  border-radius: 11px;
+  box-shadow: none;
+}
+
+.referral-item::before {
+  display: none;
+}
+
+.referral-item:hover {
+  transform: none;
+  border-color: #cbdedc;
+  box-shadow: 0 4px 12px rgba(20, 45, 67, 0.05);
+}
+
+.referral-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  box-shadow: none;
+}
+
+.referral-item strong {
+  color: var(--text-primary);
+  font-size: 0.87rem;
+}
+
+.referral-item small {
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.referral-empty-state {
+  padding: 28px 20px;
+  background: #f8fafb;
+  border: 1px dashed #d9e3e9;
+  border-radius: 10px;
+}
+
+.referral-empty-state h3 {
+  margin-bottom: 6px;
+  font-size: 0.96rem;
+}
+
+.referral-empty-state p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .dashboard {
+    width: min(100% - 32px, 620px);
+    margin: 26px auto 44px;
+    gap: 18px;
+  }
+
+  .balance-section {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .balance-section .card {
+    min-height: 0;
+    padding: 18px 20px;
+  }
+
+  .balance-section h4 {
+    margin-bottom: 12px;
+  }
+
+  .balance-section .card-value {
+    font-size: 1.65rem;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .dashboard-grid > .card {
+    min-height: 0;
+    padding: 20px;
+  }
+
+  .dashboard-grid > .history-card,
+  .dashboard-grid > .referral-card,
+  .dashboard-grid > .transfer-profit-card {
+    grid-column: auto;
+  }
+
+  .dashboard-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .dashboard-meta p {
+    text-align: left;
+  }
+
+  .referral-section,
+  .investments-card {
+    padding: 20px;
+  }
+
+  .modern-inv-body {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  #google_translate_element {
+    padding: 0 16px;
+  }
+
+  .dashboard {
+    width: calc(100% - 32px);
+  }
+
+  .dashboard-header h1 {
+    font-size: 1.75rem;
+  }
+
+  .dashboard-header p {
+    font-size: 0.9rem;
+  }
+
+  .modern-inv-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .input-copy-group {
+    grid-template-columns: 1fr;
+  }
+
+  .input-copy-group button {
+    width: 100%;
+  }
+
+  #referralList {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card button {
+    transition: none;
+  }
+}
+
+.referral-overview {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px rgba(20, 45, 67, 0.03), 0 10px 24px rgba(20, 45, 67, 0.035);
+  text-decoration: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.referral-overview:hover {
+  transform: translateY(-2px);
+  border-color: #cbdedc;
+  box-shadow: 0 8px 18px rgba(20, 45, 67, 0.07);
+}
+
+.referral-overview:focus-visible {
+  outline: 3px solid rgba(23, 107, 104, 0.24);
+  outline-offset: 3px;
+}
+
+.referral-overview-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  background: #e9f4f2;
+  border-radius: 13px;
+  font-size: 1.3rem;
+}
+
+.referral-overview-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.referral-overview-eyebrow {
+  color: var(--secondary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.referral-overview-title {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.referral-overview-description {
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.referral-overview-count {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 55px;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.referral-overview #referralCountBadge {
+  min-width: 0;
+  width: auto;
+  height: auto;
+  color: var(--secondary);
+  background: transparent;
+  border: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.referral-overview-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  color: #fff;
+  background: var(--secondary);
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+.referral-overview:hover .referral-overview-action {
+  background: #125653;
+}
+
+@media (max-width: 640px) {
+  .referral-overview {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 18px;
+  }
+
+  .referral-overview-icon {
+    width: 42px;
+    height: 42px;
+    font-size: 1.1rem;
+  }
+
+  .referral-overview-count {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .referral-overview-action {
+    grid-column: 2 / -1;
+    grid-row: 2;
+    justify-content: center;
+  }
 }
