@@ -1,17 +1,17 @@
 /* CSS VARIABLES - Same as Dashboard */
 :root {
-  --primary: #1e3a5f;
-  --secondary: #2d5a8c;
-  --accent: #ff6f61;
-  --accent-light: #ff9a8d;
+  --primary: #17324d;
+  --secondary: #176b68;
+  --accent: #e48a68;
+  --accent-light: #f0b29b;
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #ef4444;
-  --background: #f8fafc;
+  --background: #f3f6fa;
   --card-bg: #ffffff;
-  --text-primary: #0f172a;
-  --text-secondary: #64748b;
-  --border: #e2e8f0;
+  --text-primary: #172b3d;
+  --text-secondary: #687b8d;
+  --border: #e2e9ef;
 }
 
 /* DEPOSIT FORM STYLING */

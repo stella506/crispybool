@@ -11,16 +11,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     /* FIX: Ensure chat UI stays strictly above all dashboard elements */
     #chatToggle {
       z-index: 99999 !important;
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease !important;
-    }
-    #chatToggle:hover {
-      transform: scale(1.05);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.15) !important;
     }
     #chatContainer {
       z-index: 99999 !important;
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease !important;
-      transform-origin: bottom right;
       flex-direction: column !important;
       overflow: hidden !important; /* Prevents invisible overflow from pushing layout */
     }
@@ -174,161 +167,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       font-weight: 500;
     }
     
-    /* =======================================================
-       MOBILE CHATBOX OPTIMIZATION (Fixed Viewport 1280px)
-       ======================================================= */
-    body.mobile-chat-mode #chatToggle {
-      width: 170px !important;
-      height: 170px !important;
-      bottom: 60px !important;
-      right: 5vw !important;
-      font-size: 80px !important;
-      box-shadow: 0 16px 40px rgba(0,0,0,0.25) !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      border-radius: 50% !important;
-    }
-
-    body.mobile-chat-mode #chatBadge {
-      width: 54px !important;
-      height: 54px !important;
-      font-size: 32px !important;
-      top: -5px !important;
-      right: -5px !important;
-      border: 6px solid #fff !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-
-    body.mobile-chat-mode #chatContainer {
-      width: 90vw !important;
-      height: 1800px !important; /* Fallback */
-      height: 82vh !important;
-      max-height: 2400px !important;
-      
-      right: 5vw !important;
-      border-radius: 40px !important;
-      box-shadow: 0 24px 80px rgba(0,0,0,0.3) !important;
-      display: none !important; /* Managed by JS */
-    }
-    
-    body.mobile-chat-mode #chatContainer.open {
-      display: flex !important;
-    }
-
-    body.mobile-chat-mode .chat-header {
-      padding: 40px 50px !important;
-      font-size: 50px !important;
-      border-top-left-radius: 40px !important;
-      border-top-right-radius: 40px !important;
-      min-height: 140px !important;
-    }
-
-    body.mobile-chat-mode .chat-header button {
-      font-size: 60px !important;
-      width: 80px !important;
-      height: 80px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-
-    body.mobile-chat-mode #expandChatBtn {
-      display: none !important; /* Already maximized for mobile */
-    }
-
-    body.mobile-chat-mode .chat-messages {
-      padding: 50px !important;
-      gap: 36px !important;
-    }
-
-    body.mobile-chat-mode .message-row {
-      margin-bottom: 40px !important;
-      gap: 24px !important;
-    }
-
-    body.mobile-chat-mode .chat-avatar {
-      width: 100px !important;
-      height: 100px !important;
-      font-size: 48px !important;
-      border-radius: 50% !important;
-    }
-
-    body.mobile-chat-mode .message {
-      font-size: 48px !important;
-      padding: 34px 44px !important;
-      border-radius: 36px !important;
-      max-width: 82% !important;
-      line-height: 1.5 !important;
-    }
-
-    body.mobile-chat-mode .message.user {
-      border-bottom-right-radius: 12px !important;
-    }
-
-    body.mobile-chat-mode .message.admin {
-      border-bottom-left-radius: 12px !important;
-    }
-
-    body.mobile-chat-mode .message-footer {
-      font-size: 30px !important;
-      margin-top: 16px !important;
-      gap: 12px !important;
-    }
-
-    body.mobile-chat-mode .chat-input {
-      padding: 30px 40px !important;
-      gap: 24px !important;
-      border-bottom-left-radius: 40px !important;
-      border-bottom-right-radius: 40px !important;
-      min-height: 160px !important;
-      border-top: 2px solid rgba(0, 0, 0, 0.06) !important;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.04) !important;
-    }
-
-    body.mobile-chat-mode #messageInput {
-      font-size: 46px !important;
-      padding: 24px 36px !important;
-      border-radius: 60px !important;
-      height: 120px !important;
-      border: 2px solid #e2e8f0 !important;
-    }
-
-    body.mobile-chat-mode #sendBtn,
-    body.mobile-chat-mode #attachBtn {
-      font-size: 50px !important;
-      width: 120px !important;
-      height: 120px !important;
-      border-radius: 50% !important;
-      padding: 0 !important;
-      min-width: auto !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-
-    body.mobile-chat-mode #fileIndicator {
-      font-size: 36px !important;
-      padding: 20px 50px !important;
-    }
-
-    body.mobile-chat-mode .login-prompt {
-      padding: 60px !important;
-      font-size: 48px !important;
-    }
-
-    body.mobile-chat-mode .login-prompt button {
-      font-size: 46px !important;
-      padding: 30px 60px !important;
-      border-radius: 24px !important;
-      margin-top: 40px !important;
-    }
-    
-    body.mobile-chat-mode .empty-chat-state {
-      font-size: 46px !important;
-    }
   `;
   document.head.appendChild(chatStyles);
 
@@ -425,24 +263,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   chatContainer.style.display = "none";
 
   /* =========================
-     MOBILE OPTIMIZATION LOGIC
-  ========================== */
-  function applyMobileChatOptimization() {
-    // Detect physical mobile screen width independent of the fixed 1280px viewport
-    const isMobileDevice = window.screen.width <= 1024 || window.innerWidth < 1024;
-    const isFixedViewport = document.querySelector('meta[name="viewport"]')?.content.includes('width=1280');
-    
-    if (isMobileDevice && isFixedViewport) {
-      document.body.classList.add('mobile-chat-mode');
-    } else {
-      document.body.classList.remove('mobile-chat-mode');
-    }
-  }
-  applyMobileChatOptimization();
-  window.addEventListener('resize', applyMobileChatOptimization);
-  window.addEventListener('orientationchange', applyMobileChatOptimization);
-
-  /* =========================
      AUTH SESSION
   ========================== */
   const { data: { session } } = await supabase.auth.getSession();
@@ -494,9 +314,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       markMessagesRead();
 
       setTimeout(() => {
-        if (!document.body.classList.contains('mobile-chat-mode')) {
-          input.focus(); // Prevent keyboard from popping up automatically on mobile
-        }
+        if (window.innerWidth > 768) input.focus();
         
         // Ensure scroll to bottom when opening
         messagesDiv.scrollTo({

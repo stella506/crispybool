@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deposit Funds - Crispybool Investment</title>
+  <link rel="stylesheet" href="css/index.css" />
   <link rel="stylesheet" href="css/dashboard.css" />
   <link rel="stylesheet" href="css/deposit.css" />
   <link rel="stylesheet" href="css/dashboard-nav.css" />
   <link rel="stylesheet" href="css/glass-inputs.css" />
   <link rel="stylesheet" href="css/chat.css" />
-    
-  <link rel="stylesheet" href="css/index.css" />
+  <link rel="stylesheet" href="css/financial-pages.css" />
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
@@ -32,15 +32,15 @@
   <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" defer></script>
 </head>
 
-<body>
-  <div id="google_translate_element" style="text-align: right; margin: 10px;"></div>
+<body class="financial-body">
+  <div id="google_translate_element"></div>
 
   <header>
     <div id="navbar-container"></div>
     <script type="module" src="js/dashboard-nav.js"></script>
   </header>
 
-  <main class="dashboard">
+  <main class="dashboard financial-page deposit-page">
     <section class="dashboard-header">
       <h1>Deposit Funds</h1>
       <p>Choose your investment plan and fund your wallet securely.</p>
@@ -48,18 +48,18 @@
 
     <!-- BALANCE CARDS -->
     <section class="balance-section">
-      <div class="card balance-card" style="background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%); border-left: none;">
+      <div class="card balance-card">
         <h4>Current Balance</h4>
         <div class="card-value" id="balanceValue">$0.00</div>
       </div>
-      <div class="card profit-card" style="background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%); border-left: none;">
+      <div class="card profit-card">
         <h4>Profit Balance</h4>
         <div class="card-value" id="profitValue">$0.00</div>
       </div>
     </section>
 
     <!-- DEPOSIT FORM CARD -->
-    <section class="card">
+    <section class="card finance-panel">
       <h3>Deposit Details</h3>
       <form id="depositForm">
         <div class="form-group">
@@ -85,7 +85,7 @@
         </div>
 
         <div class="form-group">
-          <label>Investment Plans Select:</label>
+          <label>Select an investment plan</label>
           <!-- Hidden original select to preserve logic -->
           <select id="plans" required style="display: none;">
             <option value="" disabled selected>Select your investment tier</option>
@@ -135,7 +135,7 @@
         <div class="form-group">
           <label for="depositAmount">Deposit Amount (USD)</label>
           <input id="depositAmount" type="number" step="0.01" min="1" placeholder="Enter amount" required>
-          <p id="profit-display" style="font-weight: 600; min-height: 24px; margin-top: 15px; line-height: 1.5;"></p>
+          <p id="profit-display"></p>
         </div>
         
         <!-- EARNINGS CALENDAR -->
@@ -147,24 +147,24 @@
           <div id="earnings-calendar-grid" class="earnings-grid"></div>
         </div>
 
-        <p id="plan-message" style="font-weight: 600; min-height: 20px; color: #ff6f61;"></p>
+        <p id="plan-message"></p>
         
         <!-- WALLET ADDRESSES -->
-        <div class="form-group" style="margin-top: 28px; padding-top: 28px; border-top: 2px solid #e2e8f0;">
-            <label style="font-size: 1rem; margin-bottom: 16px;">📍 Below Is Your Unique Deposit Address, Copy Or Scan The QR Code </label>  
+        <div class="form-group wallet-group">
+            <label>📍 Your unique deposit address</label>  
             <div id="wallet-display-container">
                 <p class="deposit-address-placeholder">Select a coin to view deposit address</p>
             </div>
         </div>
 
         <!-- TRANSACTION ID -->
-        <div class="form-group" style="margin-top: 28px;">
+        <div class="form-group">
           <label for="transaction-id">Transaction ID</label>
           <input id="transaction-id" type="text" placeholder="Enter your blockchain transaction hash" required>
-          <p style="font-size: 0.85rem; color: #64748b; margin-top: 8px;">✓ The transaction ID helps us verify your deposit and instantly update your balance.</p>
+          <p class="form-hint">The transaction ID helps us verify your deposit and update your balance.</p>
         </div>
 
-        <button type="submit" id="deposit-submit-btn" style="margin-top: 24px;">Confirm Deposit</button>
+        <button type="submit" id="deposit-submit-btn">Confirm Deposit</button>
       </form>
     </section>
   </main>
