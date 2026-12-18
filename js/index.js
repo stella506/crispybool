@@ -1,3 +1,52 @@
+import { supabase } from "../src/lib/supabaseClient.js";
+
+document.addEventListener('DOMContentLoaded', () => {
+  const getStartedLinks = Array.from(document.querySelectorAll('.get-started-cta'));
+  if (!getStartedLinks.length) return;
+
+  let authStatus = 'checking';
+  let currentSession = null;
+
+  function setLinkVisibility(link, visible) {
+    link.hidden = !visible;
+  }
+
+  function updateAuthenticationState(session) {
+    currentSession = session;
+    authStatus = 'ready';
+    getStartedLinks.forEach(link => setLinkVisibility(link, !session));
+  }
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    updateAuthenticationState(session);
+  });
+
+  const sessionCheck = supabase.auth.getSession()
+    .then(({ data, error }) => {
+      if (error) throw error;
+      if (authStatus === 'checking') updateAuthenticationState(data.session);
+    })
+    .catch(error => {
+      console.error('Failed to check authentication for Get Started links:', error);
+      if (authStatus === 'checking') {
+        authStatus = 'error';
+        getStartedLinks.forEach(link => setLinkVisibility(link, false));
+      }
+    });
+
+  getStartedLinks.forEach(link => {
+    link.addEventListener('click', async event => {
+      if (authStatus === 'ready' && !currentSession) return;
+
+      event.preventDefault();
+      if (authStatus === 'checking') await sessionCheck;
+      if (authStatus === 'ready' && !currentSession) {
+        window.location.assign('signup.html');
+      }
+    });
+  });
+});
+
 // Initialize Automated Image Slider (Carousel)
 document.addEventListener('DOMContentLoaded', function() {
   const slidingContainer = document.querySelector('.sliding');

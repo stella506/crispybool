@@ -90,7 +90,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!calendarGrid) return;
     calendarGrid.innerHTML = ''; // Prevent duplicate nodes
 
-    const dailyProfit = amount * (roi / 100);
+    const dailyProfit = amount * (roi / 100) / (duration === 365 ? duration : 1);
     const fragment = document.createDocumentFragment();
 
     for (let i = 1; i <= duration; i++) {
@@ -163,8 +163,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   const durationNames = {
     1: "daily contract (1 day)",
     7: "weekly contract (7 days)",
-    30: "monthly contract (30 days)"
+    30: "monthly contract (30 days)",
+    365: "one-year contract (365 days)"
   };
+
+  function getReturnRate(plan, duration) {
+    return duration === 365 ? 32 : planROIs[plan];
+  }
+
+  function calculateTotalProfit(amount, roi, duration) {
+    return amount * (roi / 100) * (duration === 365 ? 1 : duration);
+  }
 
   // -------------------------------
   // FETCH BALANCES
@@ -337,15 +346,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     calculationTimeout = setTimeout(() => {
       const duration = parseInt(durationStr);
-      const roi = planROIs[plan];
-      const dailyProfit = amount * (roi / 100);
-      const totalProfit = dailyProfit * duration;
+      const roi = getReturnRate(plan, duration);
+      const totalProfit = calculateTotalProfit(amount, roi, duration);
       
       const planName = plan.toLowerCase().trim() === 'advance' ? 'Advanced' : plan.charAt(0).toUpperCase() + plan.slice(1);
       const durationText = durationNames[duration];
 
       const actionText = fundingSource === 'external' ? 'deposit' : 'reinvestment';
-      const summaryText = `You have selected the ${planName} Plan with a ${roi}% daily return. A ${actionText} of $${amount.toFixed(2)} using ${method} for a ${durationText} will yield a total profit of $${totalProfit.toFixed(2)}.`;
+      const returnText = duration === 365
+        ? `a ${roi}% total return over one year`
+        : `a ${roi}% daily return`;
+      const summaryText = `You have selected the ${planName} Plan with ${returnText}. A ${actionText} of $${amount.toFixed(2)} using ${method} for a ${durationText} will yield a total profit of $${totalProfit.toFixed(2)}.`;
       
       showInlineMessage(summaryText, 'var(--success)', false);
       
@@ -512,7 +523,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     // Map and validate duration string to DB value
-    const stringDurationMap = { "1": "daily", "7": "weekly", "30": "monthly" };
+    const stringDurationMap = { "1": "daily", "7": "weekly", "30": "monthly", "365": "yearly" };
     const contractDurationDb = stringDurationMap[durationStr];
     
     if (!contractDurationDb) {
@@ -525,7 +536,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const durationMap = {
       daily: 1,
       weekly: 7,
-      monthly: 30
+      monthly: 30,
+      yearly: 365
     };
 
     const durationValue = durationMap[contractDurationDb];
@@ -598,7 +610,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       const reinvestDurationMap = {
         daily: 1,
         weekly: 7,
-        monthly: 30
+        monthly: 30,
+        yearly: 365
       };
 
       if (!reinvestDurationMap[contractDurationDb]) {
@@ -654,9 +667,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     const duration = parseInt(durationStr);
-    const roi = planROIs[plan];
-    const dailyProfit = amount * (roi / 100);
-    const totalProfit = dailyProfit * duration;
+    const roi = getReturnRate(plan, duration);
+    const totalProfit = calculateTotalProfit(amount, roi, duration);
 
     sessionStorage.setItem('depositDetails', JSON.stringify({
       plan: normalizedPlan,
@@ -664,6 +676,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       roi,
       duration,
       profit: totalProfit,
+      roiLabel: duration === 365 ? 'Annual Return' : 'Daily ROI',
+      durationLabel: duration === 365 ? '1 Year (365 days)' : `${duration} Day(s)`,
       method: finalMethod,
       transactionId: finalTxId
     }));

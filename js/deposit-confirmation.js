@@ -90,12 +90,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     </span>
                 </div>
                 <div class="detail-row">
-                    <span class="detail-label"><i class="fas fa-chart-line"></i> Daily ROI</span>
+                    <span class="detail-label"><i class="fas fa-chart-line"></i> ${depositDetails.roiLabel || 'Daily ROI'}</span>
                     <span class="detail-value">${depositDetails.roi}%</span>
                 </div>
                 <div class="detail-row">
                     <span class="detail-label"><i class="fas fa-hourglass-half"></i> Duration</span>
-                    <span class="detail-value">${depositDetails.duration} Day(s)</span>
+                    <span class="detail-value">${depositDetails.durationLabel || `${depositDetails.duration} Day(s)`}</span>
                 </div>
                 <div class="detail-row highlight-row">
                     <span class="detail-label">Amount</span>

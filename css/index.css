@@ -222,6 +222,10 @@ body {
   background: #333;
 }
 
+.get-started-cta[hidden] {
+  display: none !important;
+}
+
 /* investment plans */
 
 .investment-plans {
