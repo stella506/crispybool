@@ -13,7 +13,7 @@
 }
 
 .crypto-section h2 {
-  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  font-size: clamp(1.25rem, 3vw, 2.125rem);
   margin-bottom: 12px;
   color: #f8fafc;
   font-weight: 700;

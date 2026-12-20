@@ -2256,7 +2256,7 @@ body {
 }
 
 .live-activity-section .activity-header h2 {
-  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  font-size: clamp(1.25rem, 3vw, 2.125rem);
   font-weight: 700;
   color: #f8fafc;
   margin-bottom: 10px;
