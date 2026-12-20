@@ -99,6 +99,42 @@ document.addEventListener('DOMContentLoaded', function() {
   document.head.appendChild(script);
 });
 
+// Scroll-triggered reveals for the investment plan cards
+document.addEventListener('DOMContentLoaded', function() {
+  const cards = Array.from(document.querySelectorAll('.investment-plans-cards .investment-plan-card'));
+  if (!cards.length) return;
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    cards.forEach(card => card.classList.add('is-visible'));
+    return;
+  }
+
+  cards.forEach((card, index) => {
+    card.style.setProperty('--plan-reveal-delay', `${index * 90}ms`);
+    card.classList.add('is-reveal-ready');
+  });
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+
+      const card = entry.target;
+      observer.unobserve(card);
+
+      requestAnimationFrame(() => {
+        card.classList.add('is-visible');
+      });
+    });
+  }, {
+    threshold: 0.18,
+    rootMargin: '0px 0px -40px 0px'
+  });
+
+  cards.forEach(card => observer.observe(card));
+});
+
 // Scroll-triggered animations for What We Do section
 document.addEventListener('DOMContentLoaded', function() {
   const observerOptions = {
