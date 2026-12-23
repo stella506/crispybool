@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', async function () {
   const profitValue = document.getElementById('profitBalanceValue');
   const bonusValue = document.getElementById('bonusBalanceValue');
   const transactionHistory = document.getElementById('transactionHistory');
+  const accountStatusPill = document.getElementById('accountStatusPill');
 
   const depositBtn = document.getElementById('depositBtn');
   const withdrawBtn = document.getElementById('withdrawBtn');
@@ -30,6 +31,22 @@ document.addEventListener('DOMContentLoaded', async function () {
 
   let currentUser = null;
   let currentProfitBalance = 0;
+
+  function renderAccountStatus(value) {
+    if (!accountStatusPill) return;
+
+    const status = typeof value === 'string' ? value.trim().toLowerCase() : '';
+    const isActive = status === 'active';
+    const isInactive = status === 'inactive';
+    const displayStatus = isActive ? 'Active' : isInactive ? 'Inactive' : 'Unavailable';
+    const statusClass = isActive ? 'pill-success' : 'pill-secondary';
+    const renderedStatus = isActive ? 'active' : isInactive ? 'inactive' : 'unavailable';
+
+    accountStatusPill.textContent = `Account Status: ${displayStatus}`;
+    accountStatusPill.dataset.status = renderedStatus;
+    accountStatusPill.classList.remove('pill-success', 'pill-secondary');
+    accountStatusPill.classList.add(statusClass);
+  }
 
   // --- PROFIT TRANSFER CARD & MODAL SETUP ---
   
@@ -374,12 +391,13 @@ document.addEventListener('DOMContentLoaded', async function () {
       // 2️⃣ PROFILE
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('username, balance, profit_balance, bonus_balance, email')
+        .select('username, balance, profit_balance, bonus_balance, email, account_status')
         .eq('id', currentUser.id)
         .single();
 
       if (profileError || !profile) {
         console.error('Profile error:', profileError);
+        renderAccountStatus('unavailable');
         return;
       }
 
@@ -428,6 +446,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     } catch (err) {
       console.error('Dashboard error:', err);
+      renderAccountStatus('unavailable');
     }
   }
 
@@ -442,6 +461,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     balanceValue.textContent = formatCurrency(data.balance);
     profitValue.textContent = formatCurrency(data.profit_balance);
     if (bonusValue) bonusValue.textContent = formatCurrency(data.bonus_balance);
+    renderAccountStatus(data.account_status);
 
     // Keep modal state tracking synchronized
     currentProfitBalance = data.profit_balance || 0;

@@ -100,6 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const withdrawalHistory = document.getElementById('withdrawalHistory');
   const withdrawBtn = document.getElementById('withdraw-btn');
   const withdrawAmountInput = document.getElementById('withdrawAmount');
+  const errorMessage = document.getElementById('error-message');
 
   const accountBalanceDisplay = document.getElementById('accountBalanceDisplay');
   const profitBalanceDisplay = document.getElementById('profitBalanceDisplay');
@@ -306,6 +307,81 @@ document.addEventListener('DOMContentLoaded', async () => {
   // HELPERS
   // -------------------------------
   const formatCurrency = num => '$' + Number(num).toFixed(2);
+  const depositEligibilityMessage =
+    'Your account is inactive. A confirmed reactivation deposit is required before your withdrawal can be processed.';
+
+  function generateWithdrawalTransactionId() {
+    const cryptoApi = window.crypto;
+    if (!cryptoApi) {
+      throw new Error('Secure transaction ID generation is unavailable');
+    }
+
+    if (typeof cryptoApi.randomUUID === 'function') {
+      return `TX-${cryptoApi.randomUUID()}`;
+    }
+
+    if (typeof cryptoApi.getRandomValues !== 'function') {
+      throw new Error('Secure transaction ID generation is unavailable');
+    }
+
+    const bytes = cryptoApi.getRandomValues(new Uint8Array(16));
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+    const uuid = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+
+    return `TX-${uuid}`;
+  }
+
+  function showWithdrawalError(message) {
+    if (!errorMessage) {
+      console.error('Withdrawal error element is missing:', message);
+      return;
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 'withdrawal-error-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '!';
+
+    const content = document.createElement('div');
+    content.className = 'withdrawal-error-content';
+
+    const title = document.createElement('strong');
+    title.className = 'withdrawal-error-title';
+    title.textContent = 'Withdrawal request needs attention';
+
+    const detail = document.createElement('span');
+    detail.className = 'withdrawal-error-detail';
+    detail.textContent = message;
+
+    content.append(title, detail);
+    errorMessage.replaceChildren(icon, content);
+    errorMessage.style.display = 'flex';
+  }
+
+  function clearWithdrawalError() {
+    if (!errorMessage) return;
+
+    errorMessage.replaceChildren();
+    errorMessage.style.display = 'none';
+  }
+
+  async function readFunctionError(error) {
+    const response = error?.context;
+    if (!response || typeof response.clone !== 'function') {
+      return { status: null, body: null };
+    }
+
+    try {
+      return {
+        status: response.status,
+        body: await response.clone().json()
+      };
+    } catch (parseError) {
+      return { status: response.status, body: null };
+    }
+  }
 
   // -------------------------------
   // FETCH BALANCES
@@ -434,13 +510,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   // -------------------------------
   withdrawalForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (withdrawBtn.disabled) return;
+    clearWithdrawalError();
 
-    const amount = parseFloat(document.getElementById('withdrawAmount').value);
+    const amount = withdrawAmountInput.value.trim();
+    const numericAmount = Number(amount);
     const method = document.getElementById('withdrawalMethod').value;
-    const address = document.getElementById('withdrawalAddress').value;
+    const address = document.getElementById('withdrawalAddress').value.trim();
     const type = document.getElementById('withdrawalType').value;
+    const withdrawalType = type === 'account' ? 'Withdrawal (Account)' : 'Withdrawal (Profit)';
     const pinInput = document.getElementById('withdrawPin');
-    const txId = 'W-' + Date.now();
     const pin = pinInput ? pinInput.value : '';
 
     if (!amount || !method || !address || !pin) {
@@ -459,104 +538,135 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    if (amount < 10) {
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      showInlineValidation('Enter a valid withdrawal amount greater than zero');
+      return;
+    }
+
+    if (numericAmount < 10) {
       if (withdrawAmountInput) {
         withdrawAmountInput.classList.add('input-error', 'shake');
         setTimeout(() => withdrawAmountInput.classList.remove('shake'), 500);
       }
       showInlineValidation('Minimum withdrawal is $10');
       return;
-      
     }
 
-    // Validate address is not empty and has reasonable length
-    if (address.trim().length < 26) {
+    if (address.length < 26) {
       showNotification('Please enter a valid wallet address', 'warning');
       return;
     }
 
-    if (type === 'account' && amount > currentAccountBalance) {
+    if (type === 'account' && numericAmount > currentAccountBalance) {
       showNotification('Insufficient account balance', 'error');
       return;
     }
 
-    if (type === 'profit' && amount > currentProfitBalance) {
+    if (type === 'profit' && numericAmount > currentProfitBalance) {
       showNotification('Insufficient profit balance', 'error');
       return;
     }
 
     withdrawBtn.disabled = true;
-    withdrawBtn.textContent = 'Processing...';
+    withdrawBtn.textContent = 'Submitting...';
+    let redirecting = false;
 
-    // Call backend API for secure withdrawal with PIN
     try {
-      // --- 1. Authenticate user session ---
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        throw new Error('Session expired. Please log in again.');
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session) {
+        showWithdrawalError('Your session has expired. Please sign in again before submitting a withdrawal.');
+        return;
       }
-      
-      // --- 2. Send Withdrawal Request ---
-      const response = await fetch('https://optbolceuicpwtjukqtm.supabase.co/functions/v1/withdraw', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
-        },
-        body: JSON.stringify({
+
+      let transactionId;
+      try {
+        transactionId = generateWithdrawalTransactionId();
+      } catch {
+        showWithdrawalError('We could not generate a secure transaction reference in this browser. Please update your browser and try again.');
+        return;
+      }
+
+      const { data, error: invokeError } = await supabase.functions.invoke('withdraw', {
+        body: {
+          amount,
+          address,
+          method,
+          pin,
+          type: withdrawalType,
+          tx_id: transactionId
+        }
+      });
+
+      if (invokeError) {
+        const { status, body } = await readFunctionError(invokeError);
+
+        if (body?.code === 'DEPOSIT_NOT_CONFIRMED') {
+          showWithdrawalError(depositEligibilityMessage);
+          return;
+        }
+
+        if (body?.code === 'INSUFFICIENT_BALANCE') {
+          showWithdrawalError(body.message || `Insufficient ${type} balance.`);
+          return;
+        }
+
+        if (status === 401) {
+          showWithdrawalError('Your session or withdrawal PIN could not be verified. Sign in again if needed and check your PIN.');
+          return;
+        }
+
+        console.error('Withdrawal function request failed:', {
+          status,
+          code: body?.code || null
+        });
+        showWithdrawalError('We could not confirm whether your withdrawal request was submitted. Check your withdrawal history before trying again.');
+        return;
+      }
+
+      if (data?.code === 'DEPOSIT_NOT_CONFIRMED') {
+        showWithdrawalError(depositEligibilityMessage);
+        return;
+      }
+
+      if (data?.code === 'INSUFFICIENT_BALANCE') {
+        showWithdrawalError(data.message || `Insufficient ${type} balance.`);
+        return;
+      }
+
+      if (data?.success !== true) {
+        console.error('Withdrawal function returned an unexpected response.');
+        showWithdrawalError('We could not confirm whether your withdrawal request was submitted. Check your withdrawal history before trying again.');
+        return;
+      }
+
+      try {
+        sessionStorage.setItem('withdrawalDetails', JSON.stringify({
           amount,
           method,
           address,
-          type: type === 'account' ? 'Withdrawal (Account)' : 'Withdrawal (Profit)',
-          pin,
-          tx_id: txId
-        })
-      });
-
-      // --- 3. Robust JSON Parsing ---
-      let responseData = null;
-      let rawText = '';
-      try {
-        rawText = await response.text();
-        responseData = JSON.parse(rawText);
-      } catch (parseErr) {
-        console.error('Non-JSON response from server. Raw text:', rawText);
-        if (!response.ok) {
-          throw new Error(`Server error (${response.status}): ${rawText.substring(0, 100)}...`);
-        }
+          type: withdrawalType,
+          transactionId
+        }));
+      } catch (storageError) {
+        console.error('Could not save withdrawal confirmation details:', storageError?.name || 'StorageError');
       }
 
-      // --- 4. Handle Response ---
-      if (!response.ok || (responseData && responseData.success === false)) {
-        throw new Error(responseData?.error || responseData?.message || `Backend Error: ${response.status}`);
+      showNotification('Withdrawal request submitted and pending review.', 'success');
+      redirecting = true;
+      withdrawBtn.textContent = 'Redirecting...';
+      setTimeout(() => {
+        window.location.href = 'withdrawal-confirmation.html';
+      }, 3000);
+    } catch (requestError) {
+      console.error('Withdrawal submission failed:', requestError?.name || 'RequestError');
+      showWithdrawalError('We could not confirm whether your withdrawal request was submitted. Check your withdrawal history before trying again.');
+    } finally {
+      if (pinInput) pinInput.value = '';
+      if (!redirecting) {
+        withdrawBtn.disabled = false;
+        withdrawBtn.textContent = 'Withdraw Now';
       }
-    } catch (err) {
-      // --- 5. Error Handling ---
-      console.error('Withdrawal API error:', err);
-      showNotification(err.message || 'Network failure. Please try again.', 'error');
-      withdrawBtn.disabled = false;
-      withdrawBtn.textContent = 'Withdraw Now';
-      if (pinInput) {
-        pinInput.value = '';
-      }
-      return;
     }
-
-    showNotification('Withdrawal submitted', 'success');
-
-    // Store details for confirmation page
-    sessionStorage.setItem('withdrawalDetails', JSON.stringify({
-      amount,
-      method,
-      address,
-      type: type === 'account' ? 'Withdrawal (Account)' : 'Withdrawal (Profit)',
-      transactionId: txId
-    }));
-
-    withdrawBtn.textContent = 'Redirecting...';
-    setTimeout(() => {
-      window.location.href = 'withdrawal-confirmation.html';
-    }, 3000);
   });
 
   // -------------------------------

@@ -482,13 +482,48 @@
 }
 
 .withdrawal-page .error-message {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  background: #fff3f2;
-  border: 1px solid #f4d0cc;
-  border-left: 3px solid var(--danger);
-  border-radius: 9px;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 15px 16px;
+  background: linear-gradient(135deg, #fff8f7, #fff2f0);
+  border: 1px solid #f2d2ce;
+  border-left: 4px solid #c94d43;
+  border-radius: 12px;
+  box-shadow: 0 8px 22px rgba(125, 45, 37, 0.08);
+  color: #8e3932;
+  line-height: 1.5;
+}
+
+.withdrawal-page .withdrawal-error-icon {
+  display: inline-flex;
+  flex: 0 0 24px;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: #f9dedb;
   color: #a63d35;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.withdrawal-page .withdrawal-error-content {
+  display: grid;
+  gap: 3px;
+}
+
+.withdrawal-page .withdrawal-error-title {
+  color: #782f2a;
+  font-size: 0.92rem;
+  font-weight: 750;
+}
+
+.withdrawal-page .withdrawal-error-detail {
+  color: #8e3932;
+  font-size: 0.88rem;
 }
 
 .financial-body #notification-container {

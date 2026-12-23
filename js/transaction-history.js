@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     .tx-status-badge {
       padding: 6px 14px;
       border-radius: 9999px;
-      font-size: 0.8rem;
+      font-size: 0.8rem;now 
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.5px;
