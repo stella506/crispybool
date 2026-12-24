@@ -67,6 +67,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const isHidden = passwordInput.type === 'password';
     passwordInput.type = isHidden ? 'text' : 'password';
     togglePassword.textContent = isHidden ? 'Hide' : 'Show';
+    togglePassword.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    togglePassword.setAttribute('aria-pressed', String(isHidden));
   });
 
   // --- REDIRECT TO SIGNUP ---

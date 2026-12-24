@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1200">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Login Page</title>
   <link rel="stylesheet" href="css/login.css">
   <link rel="stylesheet" href="css/navbar.css"> 
@@ -40,6 +40,7 @@
      <div class="login-container">
 
       <div class="login-header">
+        <span class="login-header__eyebrow">Crispybool Investment</span>
         <h2>Welcome Back</h2>
         <p>Securely access your Crispybool dashboard and manage your investments with confidence.</p>
       </div>
@@ -54,6 +55,8 @@
             type="email" 
             id="email" 
             placeholder="name@example.com"
+            autocomplete="email"
+            inputmode="email"
             required
           >
         </div>
@@ -66,9 +69,10 @@
               type="password" 
               id="password"
               placeholder="Enter your password"
+              autocomplete="current-password"
               required
             >
-            <span id="togglePassword" class="toggle-btn">Show</span>
+            <button type="button" id="togglePassword" class="toggle-btn" aria-label="Show password" aria-pressed="false">Show</button>
           </div>
         </div>
 

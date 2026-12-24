@@ -15,14 +15,14 @@ html {
 }
 
 body {
-  font-family: "Segoe UI", Arial, sans-serif;
-  background: #fff;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: #f5f6fa;
   line-height: 1.6;
-  color: #333;    
+  color: #1e293b;
   top: 0px !important;
-  overflow-wrap: break-word; /* FIX: Prevents long emails/passwords from causing horizontal scrolling */
+  overflow-wrap: break-word;
   word-wrap: break-word;
-  overflow-x: clip; /* Safely hides horizontal overflow */
+  overflow-x: clip;
 }
 
 h1, h2, h3 {
@@ -52,134 +52,264 @@ h1, h2, h3 {
    REGISTRATION FORM SECTION
 ================================== */
 .registration-form {
-  background: linear-gradient(135deg, #352816 30%, #6a040f 100%);
-  color: rgba(255, 255, 255, 0.9);
-  padding: 50px 5%;
-  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 10% 12%, rgba(201, 160, 108, 0.18), transparent 34%),
+    radial-gradient(ellipse at 92% 88%, rgba(106, 4, 15, 0.2), transparent 38%),
+    #f4f5f8;
+  padding: clamp(42px, 7vh, 76px) 24px;
+  min-height: calc(100vh - 120px);
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
+.registration-form::before,
+.registration-form::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 360px;
+  height: 360px;
+  border: 1px solid rgba(106, 4, 15, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.registration-form::before {
+  top: -190px;
+  left: -150px;
+}
+
+.registration-form::after {
+  right: -200px;
+  bottom: -240px;
+  width: 500px;
+  height: 500px;
+}
+
 .personal-details {
-  background: rgba(255, 255, 255, 0.98);
-  padding: 42px 40px;
-  border-radius: 24px;
-  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.12);
-  max-width: 520px;
+  scroll-margin-top: 86px;
+  background: #ffffff;
+  padding: 44px 48px 38px;
+  border-radius: 22px;
+  box-shadow: 0 24px 70px rgba(27, 35, 51, 0.1), 0 2px 8px rgba(27, 35, 51, 0.04);
+  max-width: 860px;
   width: 100%;
-  color: #0f172a;
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  color: #172033;
+  border: 1px solid #e8ebf1;
 }
 
 .login-header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 30px;
+}
+
+.login-header__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  margin-bottom: 12px;
+  border: 1px solid #f0dfda;
+  border-radius: 999px;
+  background: #fbf5f3;
+  color: #7a1720;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
 }
 
 .login-header h2 {
-  font-size: 32px;
-  margin-bottom: 10px;
-  color: #0f172a;
+  margin-bottom: 8px;
+  color: #172033;
+  font-size: clamp(27px, 4vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
 
 .login-header p {
-  color: #475569;
-  font-size: 15px;
-  line-height: 1.7;
+  max-width: 520px;
+  margin: 0 auto;
+  color: #697386;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+#signupForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 22px;
+  row-gap: 17px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
+  min-width: 0;
+  gap: 6px;
+  margin-bottom: 0;
 }
 
 .checkbox-group {
   flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+  grid-column: 1 / -1;
+  margin-top: 2px;
 }
 
 .form-group label {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #334155;
+  color: #344054;
 }
 
 .form-group input,
 .form-group select {
   width: 100%;
-  padding: 14px 16px;
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  border-radius: 14px;
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-size: 15px;
-  color: #0f172a;
-  background: #f8fafc;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #d8dee8;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  color: #172033;
+  background-color: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.form-group select {
+  background-color: #f3f5f9;
 }
 
 .form-group input::placeholder {
-  color: #94a3b8;
+  color: #9aa4b2;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+  border-color: #b6bfcd;
+}
+
+.form-group select:hover {
+  background-color: #edf1f6;
 }
 
 .form-group input:focus,
 .form-group select:focus {
   outline: none;
-  border-color: #2563eb;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+  border-color: #7a1720;
+  box-shadow: 0 0 0 3px rgba(122, 23, 32, 0.11);
+}
+
+.form-group input[aria-invalid="true"] {
+  border-color: #c93434;
+}
+
+.form-group select:disabled {
+  color: #929baa;
+  background-color: #eef1f5;
+  cursor: not-allowed;
+}
+
+.field-error {
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.field-error[hidden] {
+  display: none;
 }
 
 .form-group input[type="checkbox"] {
-  width: auto;
+  width: 16px;
+  min-height: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #6a040f;
+  cursor: pointer;
 }
 
 .form-group label[for="accept"] {
   display: inline;
   font-weight: 400;
-  color: #334155;
+  color: #606b7c;
+  line-height: 1.5;
+}
+
+.form-group label[for="accept"] a {
+  color: #6a040f;
+  font-weight: 600;
 }
 
 .password-wrapper {
   position: relative;
 }
 
+.password-wrapper input {
+  padding-right: 72px;
+}
+
 .toggle-btn {
   position: absolute;
-  right: 16px;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   cursor: pointer;
-  font-size: 13px;
-  color:grey;
-  user-select: none;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6a040f;
+  font: inherit;
+  font-size: 12px;
   font-weight: 700;
+  user-select: none;
+}
+
+.toggle-btn:hover,
+.toggle-btn:focus-visible {
+  background: #fbf1f0;
+  outline: none;
 }
 
 .btn-primary,
 .btn-secondary,
 button[type="submit"] {
   width: 100%;
-  padding: 14px 16px;
+  min-height: 50px;
+  padding: 13px 18px;
   border: none;
-  border-radius: 14px;
-  font-size: 15px;
+  border-radius: 10px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #352816 30%, #6a040f 100%);
+  grid-column: 1 / -1;
+  background: linear-gradient(110deg, #3e3022, #6a040f);
   color: #ffffff;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 8px 18px rgba(75, 20, 26, 0.18);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #0f172a 0%, #1f2937 100%);
+  background: linear-gradient(110deg, #302519, #52030c);
+  box-shadow: 0 10px 22px rgba(75, 20, 26, 0.24);
   transform: translateY(-1px);
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.register a:focus-visible {
+  outline: 3px solid rgba(122, 23, 32, 0.3);
+  outline-offset: 3px;
 }
 
 .btn-secondary {
@@ -196,7 +326,6 @@ button[type="submit"] {
 }
 
 .checkbox-group a {
-  color: #2563eb;
   text-decoration: none;
 }
 
@@ -205,13 +334,15 @@ button[type="submit"] {
 }
 
 .register {
-  margin-top: 24px;
+  margin-top: 25px;
+  padding-top: 20px;
+  border-top: 1px solid #edf0f4;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 14px;
-  font-size: 14px;
-  color: #475569;
+  gap: 8px;
+  font-size: 13px;
+  color: #697386;
 }
 
 .register p {
@@ -219,7 +350,8 @@ button[type="submit"] {
 }
 
 .register a {
-  color: grey;
+  color: #6a040f;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -229,7 +361,7 @@ button[type="submit"] {
 
 .optional {
   font-weight: 400;
-  color: #64748b;
+  color: #8993a2;
 }
 
 /* Polished Notification Card */
@@ -344,21 +476,49 @@ button[type="submit"] {
 ================================== */
 @media (max-width: 768px) {
   .registration-form {
-    padding: 40px 4%;
+    padding: 44px 4%;
   }
 
   .personal-details {
-    padding: 34px 24px;
+    padding: 36px 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  #signupForm {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .personal-details {
+    max-width: 520px;
+    padding: 34px 28px;
   }
 }
 
 @media (max-width: 480px) {
   .registration-form {
-    padding: 30px 3%;
+    padding: 30px 16px;
   }
 
   .personal-details {
-    padding: 28px 20px;
+    padding: 28px 21px;
+  }
+
+  .form-group input,
+  .form-group select {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

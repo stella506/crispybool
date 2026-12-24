@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1200">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Register - Crispybool Investment</title>
   <link rel="stylesheet" href="css/signup.css">
   <link rel="stylesheet" href="css/navbar.css">
@@ -36,6 +36,7 @@
   <section class="registration-form">
     <div class="personal-details">
       <div class="login-header">
+        <span class="login-header__eyebrow">Crispybool Investment</span>
         <h2>Create your account</h2>
         <p>Join Crispybool Investment to start growing your portfolio with a secure, professional platform.</p>
       </div>
@@ -43,17 +44,43 @@
       <form class="js-registration-form" id="signupForm">
         <div class="form-group">
           <label for="username">Username</label>
-          <input type="text" id="username" name="username" placeholder="Enter your username" required>
+          <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
         </div>
         <div class="form-group">
           <label for="email">Email address</label>
-          <input type="email" id="email" name="email" placeholder="name@example.com" required>
+          <input type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" inputmode="email" maxlength="254" aria-describedby="email-error" required>
+          <small id="email-error" class="field-error" aria-live="polite" hidden></small>
+        </div>
+        <div class="form-group">
+          <label for="occupation">Occupation</label>
+          <select id="occupation" name="occupation">
+            <option value="" selected disabled>Select your occupation</option>
+            <option value="Engineer">Engineer</option>
+            <option value="Therapist">Therapist</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Nurse">Nurse</option>
+            <option value="Truck Driver">Truck Driver</option>
+            <option value="Artisans">Artisans</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="nationality">Nationality</label>
+          <select id="nationality" name="nationality" required>
+            <option value="" selected disabled>Select your country</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="region">Region / State</label>
+          <select id="region" name="region" required disabled>
+            <option value="" selected>Select a country first</option>
+          </select>
         </div>
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-wrapper">
-            <input type="password" id="password" name="password" placeholder="Create a strong password" required>
-            <span id="togglePassword" class="toggle-btn">Show</span>
+            <input type="password" id="password" name="password" placeholder="Create a strong password" autocomplete="new-password" required>
+            <button type="button" id="togglePassword" class="toggle-btn" aria-label="Show password" aria-pressed="false">Show</button>
           </div>
         </div>
         <div class="form-group">

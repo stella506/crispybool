@@ -58,6 +58,10 @@ handleReferral();
   const emailInput = document.getElementById('email');
   const usernameInput = document.getElementById('username');
   const passwordInput = document.getElementById('password');
+  const emailError = document.getElementById('email-error');
+  const occupationInput = document.getElementById('occupation');
+  const nationalityInput = document.getElementById('nationality');
+  const regionInput = document.getElementById('region');
   const referralInput = document.getElementById('referral');
   const acceptInput = document.getElementById('accept');
   const togglePassword = document.getElementById('togglePassword');
@@ -77,14 +81,47 @@ handleReferral();
       const isHidden = passwordInput.type === 'password';
       passwordInput.type = isHidden ? 'text' : 'password';
       this.textContent = isHidden ? 'Hide' : 'Show';
+      this.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      this.setAttribute('aria-pressed', String(isHidden));
     });
   }
 
   // --- EMAIL VALIDATION ---
   function isValidEmail(email) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    if (email.length > 254) return false;
+
+    const parts = email.split('@');
+    if (parts.length !== 2) return false;
+
+    const [localPart, domain] = parts;
+    if (!localPart || localPart.length > 64 || !domain || domain.length > 253) return false;
+    if (localPart.startsWith('.') || localPart.endsWith('.') || localPart.includes('..')) return false;
+
+    const localPartPattern = /^[A-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Z0-9!#$%&'*+/=?^_`{|}~-]+)*$/i;
+    const domainLabels = domain.split('.');
+    const domainLabelPattern = /^[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?$/i;
+    const topLevelDomainPattern = /^[A-Z]{2,63}$/i;
+
+    return localPartPattern.test(localPart)
+      && domainLabels.length > 1
+      && domainLabels.slice(0, -1).every((label) => domainLabelPattern.test(label))
+      && topLevelDomainPattern.test(domainLabels[domainLabels.length - 1]);
   }
+
+  function validateEmailField() {
+    const emailValue = emailInput.value.trim();
+    const hasInvalidEmail = Boolean(emailValue) && !isValidEmail(emailValue);
+    const errorText = hasInvalidEmail ? 'Enter a valid email address, such as name@example.com.' : '';
+
+    emailInput.setCustomValidity(errorText);
+    emailInput.setAttribute('aria-invalid', String(hasInvalidEmail));
+    emailError.textContent = errorText;
+    emailError.hidden = !hasInvalidEmail;
+    return !hasInvalidEmail;
+  }
+
+  emailInput.addEventListener('input', validateEmailField);
+  emailInput.addEventListener('blur', validateEmailField);
 
   // --- MESSAGE ELEMENT ---
   let messageEl = document.getElementById('signup-message');
@@ -148,6 +185,59 @@ handleReferral();
     });
   }
 
+  let countriesLoaded = false;
+  let locationDataError = false;
+
+  Promise.all([
+    import('https://cdn.jsdelivr.net/npm/country-state-city@3.2.1/lib/country.js/+esm'),
+    import('https://cdn.jsdelivr.net/npm/country-state-city@3.2.1/lib/state.js/+esm')
+  ]).then(([countryModule, stateModule]) => {
+    const countries = countryModule.default.getAllCountries()
+      .slice()
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    countries.forEach((country) => {
+      const option = document.createElement('option');
+      option.value = country.name;
+      option.textContent = country.name;
+      option.dataset.countryCode = country.isoCode;
+      nationalityInput.appendChild(option);
+    });
+
+    nationalityInput.addEventListener('change', () => {
+      const selectedCountry = nationalityInput.selectedOptions[0];
+      const states = stateModule.default.getStatesOfCountry(
+        selectedCountry ? selectedCountry.dataset.countryCode : ''
+      );
+
+      regionInput.innerHTML = '';
+      regionInput.required = states.length > 0;
+      regionInput.disabled = states.length === 0;
+
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.selected = true;
+      placeholder.disabled = states.length > 0;
+      placeholder.textContent = states.length > 0
+        ? 'Select your region or state'
+        : 'No regions available for this country';
+      regionInput.appendChild(placeholder);
+
+      states.forEach((state) => {
+        const option = document.createElement('option');
+        option.value = state.name;
+        option.textContent = state.name;
+        regionInput.appendChild(option);
+      });
+    });
+
+    countriesLoaded = true;
+  }).catch((error) => {
+    locationDataError = true;
+    console.error('Failed to load country and region options:', error);
+    displayMessage('Country and region options could not be loaded. Please refresh the page and try again.', true);
+  });
+
   // --- FORM SUBMISSION ---
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
@@ -157,6 +247,9 @@ handleReferral();
     const emailValue = emailInput.value.trim();
     const usernameValue = usernameInput.value.trim();
     const passwordValue = passwordInput.value;
+    const occupationValue = occupationInput.value || null;
+    const nationalityValue = nationalityInput.value;
+    const regionValue = regionInput.value || null;
 
     // Get referral from BOTH sources:
     const referralFromStorage = localStorage.getItem('referral');
@@ -170,10 +263,19 @@ handleReferral();
     else if (usernameValue.length < 3) errors.push('Username must be at least 3 characters.');
 
     if (!emailValue) errors.push('Email is required.');
-    else if (!isValidEmail(emailValue)) errors.push('Please enter a valid email.');
+    else if (!isValidEmail(emailValue)) {
+      validateEmailField();
+      errors.push('Please enter a valid email.');
+    }
 
     if (!passwordValue) errors.push('Password is required.');
     else if (passwordValue.length < 6) errors.push('Password must be at least 6 characters.');
+
+    if (locationDataError) errors.push('Country and region options could not be loaded. Please refresh the page.');
+    else if (!countriesLoaded) errors.push('Country and region options are still loading. Please try again.');
+
+    if (!nationalityValue) errors.push('Nationality is required.');
+    if (regionInput.required && !regionValue) errors.push('Please select your region or state.');
 
     if (!acceptInput.checked) errors.push('You must agree to the terms and conditions.');
 
@@ -204,6 +306,9 @@ handleReferral();
         // user_id: user.id, // keep consistency with your schema
         email: emailValue,
         username: usernameValue,
+        occupation: occupationValue,
+        nationality: nationalityValue,
+        region: regionValue,
         referred_by: finalReferral // ✅ CORRECT COLUMN
       };
 
