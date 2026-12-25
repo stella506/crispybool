@@ -83,9 +83,9 @@ document.addEventListener('DOMContentLoaded', async function () {
       </p>
       <div style="display: flex; flex-direction: column; gap: 16px;">
         <input type="number" id="transferAmountInput" placeholder="Enter amount to transfer" min="0.01" step="0.01" style="width: 100%; padding: 14px 16px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 1rem; color: var(--text-primary, #0f172a); box-sizing: border-box; background: transparent;">
-        <button id="submitTransferBtn" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #176b68 0%, #145d5a 100%); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 1rem; transition: opacity 0.2s;">Transfer to Balance</button>
+        <button id="submitTransferBtn" class="transfer-submit-button" aria-busy="false" style="width: 100%; padding: 14px; background: linear-gradient(135deg, #176b68 0%, #145d5a 100%); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 1rem; transition: opacity 0.2s;">Transfer to Balance</button>
       </div>
-      <p id="transferMsg" style="margin: 16px 0 0; font-size: 0.9rem; font-weight: 500; display: none; text-align: center;"></p>
+      <p id="transferMsg" role="status" aria-live="polite" style="margin: 16px 0 0; font-size: 0.9rem; font-weight: 500; display: none; text-align: center;"></p>
     </div>
   `;
   document.body.appendChild(transferModal);
@@ -140,12 +140,23 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Loading State
     btn.disabled = true;
+    btn.classList.add('is-processing');
+    btn.setAttribute('aria-busy', 'true');
     btn.textContent = 'Processing...';
     btn.style.opacity = '0.7';
+    msgEl.textContent = 'Processing your transfer securely...';
+    msgEl.style.color = 'var(--text-secondary, #64748b)';
+    msgEl.style.display = 'block';
+    const processingStartedAt = Date.now();
 
     try {
       const { error } = await supabase.rpc('transfer_profit', { amount: amount });
       if (error) throw error;
+
+      const remainingProcessingTime = 3000 - (Date.now() - processingStartedAt);
+      if (remainingProcessingTime > 0) {
+        await new Promise(resolve => setTimeout(resolve, remainingProcessingTime));
+      }
 
       msgEl.textContent = 'Transfer successful!';
       msgEl.style.color = 'var(--success, #10b981)';
@@ -168,6 +179,8 @@ document.addEventListener('DOMContentLoaded', async function () {
       msgEl.style.display = 'block';
     } finally {
       btn.disabled = false;
+      btn.classList.remove('is-processing');
+      btn.setAttribute('aria-busy', 'false');
       btn.textContent = 'Transfer to Balance';
       btn.style.opacity = '1';
     }

@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         }, 300);
       } catch (err) {
         // --- 6. Robust Error Handling ---
-        showNotification(err.message || 'Network failure or Edge Function downtime.', "error");
+        showNotification(err.message || 'Network failure', "error");
         btn.disabled = false;
         btn.textContent = 'Set PIN';
       }
@@ -308,7 +308,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   // -------------------------------
   const formatCurrency = num => '$' + Number(num).toFixed(2);
   const depositEligibilityMessage =
-    'Your account is inactive. A confirmed reactivation deposit is required before your withdrawal can be processed.';
+    'Your account is inactive. A reactivation deposit is required before your withdrawal can be processed.';
 
   function generateWithdrawalTransactionId() {
     const cryptoApi = window.crypto;
@@ -568,10 +568,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     withdrawBtn.disabled = true;
-    withdrawBtn.textContent = 'Submitting...';
+    withdrawBtn.classList.add('is-processing');
+    withdrawBtn.setAttribute('aria-busy', 'true');
+    withdrawBtn.textContent = 'Processing...';
     let redirecting = false;
 
     try {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      withdrawBtn.textContent = 'Reviewing...';
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !session) {
         showWithdrawalError('Your session has expired. Please sign in again before submitting a withdrawal.');
@@ -653,6 +659,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       showNotification('Withdrawal request submitted and pending review.', 'success');
       redirecting = true;
+      withdrawBtn.classList.remove('is-processing');
+      withdrawBtn.setAttribute('aria-busy', 'false');
       withdrawBtn.textContent = 'Redirecting...';
       setTimeout(() => {
         window.location.href = 'withdrawal-confirmation.html';
@@ -664,6 +672,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (pinInput) pinInput.value = '';
       if (!redirecting) {
         withdrawBtn.disabled = false;
+        withdrawBtn.classList.remove('is-processing');
+        withdrawBtn.setAttribute('aria-busy', 'false');
         withdrawBtn.textContent = 'Withdraw Now';
       }
     }

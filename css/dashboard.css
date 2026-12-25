@@ -1797,6 +1797,44 @@ body {
   outline-offset: 2px;
 }
 
+#withdraw-btn.is-processing,
+.transfer-submit-button.is-processing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: wait;
+}
+
+#withdraw-btn.is-processing::before,
+.transfer-submit-button.is-processing::before {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: "";
+  animation: button-spinner 700ms linear infinite;
+}
+
+.transfer-submit-button:disabled {
+  cursor: wait;
+}
+
+@keyframes button-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #withdraw-btn.is-processing::before,
+  .transfer-submit-button.is-processing::before {
+    animation: none;
+  }
+}
+
 .input-copy-group {
   max-width: 720px;
   gap: 8px;
